@@ -49,10 +49,10 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <!-- Brand Logo & Title -->
-        <div class="flex items-center gap-3">
-          <label id="logo-wrap" title="Klik untuk mengganti logo (Admin only saat Cloud aktif)" class="h-12 min-w-[3.5rem] px-2.5 py-1 rounded-xl bg-black flex items-center justify-center shadow-inner border border-slate-600/60 shrink-0 cursor-pointer">
-            <img id="club-logo" src="" alt="Logo Bat Buddies" class="h-9 w-auto object-contain hidden" />
-            <svg id="club-logo-default" viewBox="0 0 64 40" class="h-9 w-auto" aria-label="Logo Bat Buddies">
+        <div class="flex items-center gap-4">
+          <label id="logo-wrap" title="Klik untuk mengganti logo (Admin only saat Cloud aktif)" class="h-20 w-20 sm:h-24 sm:w-24 p-1.5 rounded-2xl bg-black flex items-center justify-center shadow-md border border-slate-600/60 shrink-0 cursor-pointer overflow-hidden">
+            <img id="club-logo" src="https://raw.githubusercontent.com/vinaagustina7/NAMA-REPO/main/NAMA-FILE.png" alt="Logo Bat Buddies" class="w-full h-full object-contain" />
+            <svg id="club-logo-default" viewBox="0 0 64 40" class="w-full h-full hidden" aria-label="Logo Bat Buddies">
               <rect x="2" y="17" width="40" height="7" rx="3.5" transform="rotate(-24 2 17)" fill="#F5C242"/>
               <circle cx="49" cy="14" r="9" fill="#fff"/><path d="M43 10c3 2 3 8 0 10M55 8c-3 2-3 8 0 12" stroke="#E11D48" stroke-width="1.4" fill="none"/>
               <text x="32" y="38" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="9" fill="#fff">BAT BUDDIES</text>
@@ -4150,38 +4150,27 @@ Terima kasih kerja samanya! 🙏`;
       }
     }
 
-    function uploadLogo(ev) {
-      const file = ev.target.files[0];
-      ev.target.value = '';
-      if (!guardAdminAction()) return;
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const im = new Image();
-        im.onload = function() {
-          const max = 240, scale = Math.min(1, max / Math.max(im.width, im.height));
-          const c = document.createElement('canvas');
-          c.width = Math.round(im.width * scale);
-          c.height = Math.round(im.height * scale);
-          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-          const dataUrl = c.toDataURL('image/png');
-          if (SERVER_MODE) {
-            window.__BB_LOGO__ = dataUrl;
-            fetch('/api/logo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dataUrl }) })
-              .then(r => { if (!r.ok) showToast('Gagal menyimpan logo ke komputer.', 'error'); });
-          } else {
-            window.__BB_LOGO_CLOUD__ = dataUrl;
-            try { localStorage.setItem(LOGO_KEY, dataUrl); } catch (err) {}
-            if (fbDb && currentAdminUser) {
-              pushCloudState();
-            }
-          }
-          applyLogo();
-          showToast('Logo diperbarui.');
-        };
-        im.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+    const LOGO_KEY = 'bat_buddies_logo_v1';
+    const GITHUB_DEFAULT_LOGO = 'https://raw.githubusercontent.com/vinaagustina7/NAMA-REPO/main/NAMA-FILE.png';
+
+    function applyLogo() {
+      let src = GITHUB_DEFAULT_LOGO;
+      try {
+        const customSrc = SERVER_MODE
+          ? (window.__BB_LOGO__ || '')
+          : (window.__BB_LOGO_CLOUD__ || localStorage.getItem(LOGO_KEY) || '');
+        if (customSrc) src = customSrc;
+      } catch (e) {}
+      const img = document.getElementById('club-logo');
+      const def = document.getElementById('club-logo-default');
+      if (src) {
+        img.src = src;
+        img.classList.remove('hidden');
+        def.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        def.classList.remove('hidden');
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
