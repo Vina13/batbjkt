@@ -45,14 +45,13 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Top Navigation Header -->
-  <header class="bg-[#1B365D] text-white shadow-lg sticky top-0 z-30">
+  <header class="bg-[#1B365D] text-white shadow-lg relative md:sticky md:top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <!-- Brand Logo & Title -->
         <div class="flex items-center gap-4">
-          <label id="logo-wrap" title="Klik untuk mengganti logo (Admin only saat Cloud aktif)" class="h-20 w-20 sm:h-24 sm:w-24 p-1.5 rounded-2xl bg-black flex items-center justify-center shadow-md border border-slate-600/60 shrink-0 cursor-pointer overflow-hidden">
-            <img id="club-logo" src="https://raw.githubusercontent.com/Vina13/batbjkt/main/logo.png" alt="Logo Bat Buddies" class="w-full h-full object-contain" />
-            <img id="club-logo" src="https://raw.githubusercontent.com/vinaagustina7/NAMA-REPO/main/NAMA-FILE.png" alt="Logo Bat Buddies" class="w-full h-full object-contain" />
+          <label id="logo-wrap" title="Klik untuk mengganti logo (Admin only saat Cloud aktif)" class="h-24 w-40 sm:h-32 sm:w-56 rounded-2xl bg-black flex items-center justify-center shadow-md border border-slate-600/60 shrink-0 cursor-pointer overflow-hidden">
+            <img id="club-logo" src="https://raw.githubusercontent.com/Vina13/batbjkt/main/logo.png" alt="Logo Bat Buddies" class="w-full h-full object-cover" />
             <svg id="club-logo-default" viewBox="0 0 64 40" class="w-full h-full hidden" aria-label="Logo Bat Buddies">
               <rect x="2" y="17" width="40" height="7" rx="3.5" transform="rotate(-24 2 17)" fill="#F5C242"/>
               <circle cx="49" cy="14" r="9" fill="#fff"/><path d="M43 10c3 2 3 8 0 10M55 8c-3 2-3 8 0 12" stroke="#E11D48" stroke-width="1.4" fill="none"/>
@@ -85,14 +84,17 @@
             </select>
           </div>
 
-          <button onclick="exportAllExcel()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            Export Excel (.xlsx)
-          </button>
-          <button onclick="exportAllCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            Export CSV
-          </button>
+          <div id="export-wrap" class="relative">
+            <button type="button" id="btn-export" onclick="toggleExportMenu()" aria-haspopup="true" aria-expanded="false" aria-controls="export-menu" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Export
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div id="export-menu" class="hidden absolute left-0 top-full mt-1.5 w-44 rounded-xl bg-white text-slate-800 shadow-xl border border-slate-200 p-1 z-40">
+              <button type="button" onclick="toggleExportMenu(false); exportAllExcel()" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold hover:bg-slate-100 focus:bg-slate-100 focus:outline-none">Excel (.xlsx)</button>
+              <button type="button" onclick="toggleExportMenu(false); exportAllCSV()" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold hover:bg-slate-100 focus:bg-slate-100 focus:outline-none">CSV (.csv)</button>
+            </div>
+          </div>
           <button onclick="backupJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#0F766E] hover:bg-teal-600 text-white transition shadow-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
             Backup JSON
@@ -111,19 +113,19 @@
       <!-- Navigation Tabs -->
       <nav class="mt-4 flex overflow-x-auto pb-1 gap-2 no-scrollbar" aria-label="Tabs">
         <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-white/10 text-slate-200 hover:bg-white/20">
-          <span>📊</span> Dashboard & SOP
+          <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.2" fill="#2DD4BF"/><path d="M7 17v3.5M17 17v3.5M7 13.5v-2.5M12 13.5V7.5M17 13.5v-4"/></svg> Dashboard & SOP
         </button>
         <button onclick="switchTab('reguler')" id="nav-reguler" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-white/10 text-slate-200 hover:bg-white/20">
-          <span>⚡</span> Latihan Reguler
+          <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 20.8l1.6-1.6M4.2 18.6l1.2 1.2c3.8-2.6 8.6-6.6 13.6-12.200c1.300-1.500 1.300-3 .4-3.900s-2.500-.9-3.900.4C9.900 9.100 6.700 14 4.200 18.600z" fill="#FBBF24"/><circle cx="18" cy="17.500" r="3.700" fill="#fff"/><path d="M16.400 14.400c1.100 1.700 1.100 4.400 0 6.200" stroke="#E11D48" stroke-width="1.400"/></svg> Latihan Reguler
         </button>
         <button onclick="switchTab('bundling')" id="nav-bundling" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-white/10 text-slate-200 hover:bg-white/20">
-          <span>🎟️</span> Bundling
+          <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 8.500v-1a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v1a3.500 3.500 0 0 0 0 7v1a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-1a3.500 3.500 0 0 0 0-7z" fill="#FB7185"/><path d="M15.800 5.800v1.700M15.800 11.200v1.600M15.800 16.500v1.700"/><path d="M11.800 9.300H8.900l-.3 2.500c2-.7 3.500.1 3.500 1.600 0 1.600-2 2.200-3.700 1.200"/></svg> Bundling
         </button>
         <button onclick="switchTab('rekap')" id="nav-rekap" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-white/10 text-slate-200 hover:bg-white/20">
-          <span>👥</span> Rekap Pemain & Blast WA
+          <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 3.500L3 6.200l1.600 5 2.400-.7v10h10v-10l2.400.7 1.600-5-5.500-2.700c-.6 1.700-1.900 2.600-3.500 2.600s-2.900-.9-3.500-2.600z" fill="#60A5FA"/><path d="M10.800 11.800l1.500-1v6.200"/></svg> Rekap Pemain & Blast WA
         </button>
         <button onclick="switchTab('turnamen')" id="nav-turnamen" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-white/10 text-slate-200 hover:bg-white/20">
-          <span>🏆</span> Cicilan Turnamen
+          <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.500H3.500c0 3.600 1.300 5.700 4.200 6M17 5.500h3.500c0 3.600-1.300 5.700-4.200 6"/><path d="M7 3.500h10v6.200a5 5 0 0 1-10 0z" fill="#FACC15"/><path d="M12 14.700v3M8 20.500c0-1.800 1.500-2.800 4-2.800s4 1 4 2.800z" fill="#FACC15"/><path d="M12 5.800l.9 1.700 1.800.3-1.300 1.300.3 1.900-1.700-.9-1.700.9.300-1.900-1.300-1.300 1.800-.3z" fill="#fff" stroke="none"/></svg> Cicilan Turnamen
         </button>
       </nav>
     </div>
@@ -220,28 +222,28 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="text-base font-bold text-[#1B365D]">⚙️ Parameter SOP Keuangan</h2>
-              <p class="text-xs text-slate-500">Perubahan langsung menghitung ulang tagihan & kuota</p>
+              <p class="text-xs text-slate-500">Tarif baru hanya berlaku untuk sesi yang diinput setelahnya</p>
             </div>
           </div>
           <div class="space-y-3">
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Latihan Reguler / Sesi (Rp)</label>
-                <input type="number" id="param-tarif-reguler" step="1000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none" />
+                <input type="text" inputmode="numeric" autocomplete="off" data-money id="param-tarif-reguler" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Private Batting / Sesi (Rp)</label>
-                <input type="number" id="param-tarif-private-batting" step="1000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none" />
+                <input type="text" inputmode="numeric" autocomplete="off" data-money id="param-tarif-private-batting" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Paket Bundling 5x (Rp)</label>
-                <input type="number" id="param-harga-bundling" step="1000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none" />
+                <input type="text" inputmode="numeric" autocomplete="off" data-money id="param-harga-bundling" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Sewa Glove / Sesi (Rp)</label>
-                <input type="number" id="param-sewa-glove" step="1000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none" />
+                <input type="text" inputmode="numeric" autocomplete="off" data-money id="param-sewa-glove" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
@@ -376,7 +378,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-amber-900 mb-1">Harga Latihan Sparring / Sesi (Rp)</label>
-                  <input type="number" id="reclub-sparring-price" step="1000" min="0" placeholder="Kosongkan = ikut tarif SOP" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money id="reclub-sparring-price" placeholder="Kosongkan = ikut tarif SOP" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none" />
                   <p class="text-[10px] text-amber-800/80 mt-1">Jika diisi, tarif ini menggantikan tarif SOP & tidak memotong kuota Bundling.</p>
                 </div>
               </div>
@@ -425,6 +427,7 @@
                 <option value="Lunas">Lunas</option>
                 <option value="Belom Bayar">Belom Bayar</option>
                 <option value="Committee/Free">Committee/Free</option>
+                <option value="Reschedule">Reschedule</option>
               </select>
             </div>
 
@@ -522,7 +525,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Terbayar (Rp)</label>
-            <input type="number" id="bundling-paid-amount" step="1000" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money id="bundling-paid-amount" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan (Opsional)</label>
@@ -677,7 +680,7 @@
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5 flex-1">
           <input type="text" id="search-turnamen-name" oninput="renderTurnamenView()" onkeyup="renderTurnamenView()"
-            placeholder="Cari nama pemain, tim, atau catatan..."
+            placeholder="Cari nama, tim, atau catatan..."
             class="w-full sm:w-72 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs text-slate-800 placeholder-slate-400 shadow-sm focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20" />
 
           <select id="filter-turnamen-status" onchange="renderTurnamenView()"
@@ -694,6 +697,8 @@
           Reset Filter
         </button>
       </div>
+
+      <div id="tournament-search-arrears" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-amber-300" aria-live="polite"></div>
 
       <div id="tournament-summary-strip" class="grid grid-cols-1 sm:grid-cols-4 gap-4"></div>
 
@@ -821,11 +826,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Harga Paket (Rp)</label>
-            <input type="number" id="edit-bnd-price" step="1000" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money id="edit-bnd-price" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Nominal Terbayar (Rp)</label>
-            <input type="number" id="edit-bnd-paid" step="1000" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold text-emerald-700" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money id="edit-bnd-paid" required class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold text-emerald-700" />
           </div>
         </div>
         <div>
@@ -841,6 +846,28 @@
   </div>
 
   <!-- Modal 1: Add / Edit Regular Session -->
+  <div id="modal-reschedule" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="resch-title" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <h3 id="resch-title" class="text-base font-bold text-[#1B365D]">Reschedule latihan</h3>
+      <p id="resch-info" class="mt-1 mb-4 text-xs leading-relaxed text-slate-600"></p>
+      <form onsubmit="submitReschedule(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="resch-id" />
+        <div>
+          <label for="resch-date" class="block font-semibold text-slate-700 mb-1">Pindah ke tanggal *</label>
+          <input type="date" id="resch-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="resch-category" class="block font-semibold text-slate-700 mb-1">Kategori latihan</label>
+          <select id="resch-category" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-reschedule')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold">Pindahkan sesi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="modal-add-session" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
@@ -878,7 +905,7 @@
           </div>
           <div>
             <label class="block font-semibold text-amber-900 mb-1">Harga Latihan Sparring / Sesi (Rp)</label>
-            <input type="number" id="manual-sparring-price" step="1000" min="0" placeholder="Kosongkan = ikut tarif SOP" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 font-semibold" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money id="manual-sparring-price" placeholder="Kosongkan = ikut tarif SOP" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 font-semibold" />
           </div>
         </div>
         <div>
@@ -920,7 +947,7 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Nominal Terbayar (Rp)</label>
-              <input type="number" id="manual-sess-paid-amount" step="1000" min="0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-bold text-emerald-700" />
+              <input type="text" inputmode="numeric" autocomplete="off" data-money id="manual-sess-paid-amount" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-bold text-emerald-700" />
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Tanggal Bayar</label>
@@ -997,33 +1024,33 @@
         <div class="grid grid-cols-3 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Total Biaya (Rp)</label>
-            <input type="number" id="inst-total-fee" step="1000" min="0" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money id="inst-total-fee" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">DP (Rp)</label>
-            <input type="number" id="inst-dp" step="1000" min="0" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money id="inst-dp" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Cicilan 1 (Rp)</label>
-            <input type="number" id="inst-c1" step="1000" min="0" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money id="inst-c1" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </div>
         </div>
         <div class="grid grid-cols-4 gap-2">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Cicilan 2</label>
-            <input type="number" id="inst-c2" step="1000" min="0" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money id="inst-c2" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Cicilan 3</label>
-            <input type="number" id="inst-c3" step="1000" min="0" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money id="inst-c3" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Cicilan 4</label>
-            <input type="number" id="inst-c4" step="1000" min="0" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money id="inst-c4" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Cicilan 5</label>
-            <input type="number" id="inst-c5" step="1000" min="0" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money id="inst-c5" oninput="onInstallmentNumberInput()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
           </div>
         </div>
         <div>
@@ -1078,7 +1105,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Total Biaya Turnamen (Rp)</label>
-            <input type="number" id="new-tp-fee" step="1000" min="0" value="525000" oninput="syncNewTournamentLunas()" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money id="new-tp-fee" value="525.000" oninput="syncNewTournamentLunas()" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Tenggat Pelunasan H-7</label>
@@ -1087,7 +1114,7 @@
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">DP Awal yang Sudah Dibayar (Rp)</label>
-          <input type="number" id="new-tp-dp" step="1000" min="0" value="0" oninput="syncNewTournamentLunasCheckbox()" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <input type="text" inputmode="numeric" autocomplete="off" data-money id="new-tp-dp" value="0" oninput="syncNewTournamentLunasCheckbox()" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
         </div>
         <div class="flex items-center gap-2 pt-0.5">
           <input type="checkbox" id="new-tp-lunas" onchange="toggleNewTournamentLunas(this.checked)" class="w-4 h-4 rounded border-slate-300 text-[#0F766E] focus:ring-[#0F766E] cursor-pointer" />
@@ -1171,11 +1198,16 @@
     let cloudUnsubscribe = null;
     let isApplyingCloudUpdate = false;
     let cloudReady = false;
+    let cloudRev = 0;            // revisi data cloud yang sedang dipegang tab ini
+    let cloudSaving = false;     // sedang mengirim ke cloud
+    let cloudDirty = false;      // ada perubahan lokal yang belum terkirim
+    const CLIENT_ID = Date.now().toString(36) + Math.random().toString(36).slice(2);
 
     const STORAGE_KEY = 'bat_buddies_finance_v2';
     const BUNDLING_QUOTA = 5;
     const BUNDLING_PRICE = 425000;
     const BUNDLING_METHOD = 'Bundling 5x';
+    const RESCHEDULE_STATUS = 'Reschedule';
     const SPARRING_CAT = 'Sparring / Game';
     const PRIVATE_BATTING_CAT = 'Private Batting';
     const H7_WARNING_DAYS = 14;
@@ -1295,13 +1327,14 @@
 
     function isEditAllowed() {
       if (SERVER_MODE) return true;
-      if (fbAuth) return !!currentAdminUser;
-      return true;
+      return !!(fbAuth && currentAdminUser && cloudReady);
     }
 
     function guardAdminAction(silent = false) {
       if (isEditAllowed()) return true;
-      if (!silent) {
+      if (!silent && currentAdminUser) {
+        showToast('Data cloud belum termuat. Cek koneksi, lalu coba lagi.', 'warning');
+      } else if (!silent) {
         showToast('Mode View Only: Login Admin dulu untuk mengubah data.', 'warning');
         openAdminAuthModal();
       }
@@ -1425,15 +1458,32 @@
 
         cloudUnsubscribe = docRef.onSnapshot(
           snap => {
+            // Offline: "kosong" dari cache bukan berarti data di cloud kosong
+            if (!snap.exists && snap.metadata && snap.metadata.fromCache) return;
+            const firstLoad = !cloudReady;
             cloudReady = true;
             if (snap.exists) {
               const remote = snap.data();
+              const remoteRev = Number(remote && remote.rev) || 0;
+              // Gema dari simpanan tab ini sendiri: data lokal sudah sama atau lebih baru
+              if (!firstLoad && remote.writerId === CLIENT_ID) {
+                cloudRev = Math.max(cloudRev, remoteRev);
+                return;
+              }
+              cloudRev = remoteRev;
+              if (cloudDirty || cloudSaving) {
+                clearTimeout(saveTimer);
+                cloudDirty = false;
+                showToast('Admin lain baru menyimpan data. Cek lagi perubahan terakhirmu, mungkin belum tersimpan.', 'warning');
+              }
               if (remote && remote.payload) {
                 isApplyingCloudUpdate = true;
                 try {
                   const localYear = state.selectedYear;
                   const localActiveTourn = state.activeTournament;
+                  const localSim = state.simOverride ? state.simDate : null;
                   state = normalizeState(remote.payload, getSeedData());
+                  if (localSim) { state.simOverride = true; state.simDate = localSim; }
                   if (localYear) state.selectedYear = localYear;
                   if (localActiveTourn && state.tournaments.some(t => t.name === localActiveTourn)) {
                     state.activeTournament = localActiveTourn;
@@ -1441,7 +1491,7 @@
                   if (remote.logoDataUrl !== undefined) {
                     window.__BB_LOGO_CLOUD__ = remote.logoDataUrl || '';
                   }
-                  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+                  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(getPersistableState())); } catch (_) {}
                   _calcCache = null;
                   refreshAllViews();
                   applyLogo();
@@ -1450,9 +1500,11 @@
                 }
               }
               setSaveIndicator('saved');
+              updateAuthUI();
             } else {
               // Dokumen belum ada di Firestore: jika admin sudah login, otomatis inisialisasi dari data lokal/seed
               setSaveIndicator('saved');
+              refreshAllViews();
               if (currentAdminUser) {
                 pushCloudState();
               }
@@ -1472,25 +1524,56 @@
 
     async function pushCloudState() {
       if (!fbDb || isApplyingCloudUpdate) return;
-      if (!currentAdminUser) {
+      if (!currentAdminUser || !cloudReady) {
         setSaveIndicator('saved');
         return;
       }
+      clearTimeout(saveTimer);
+      cloudDirty = true;
+      if (cloudSaving) return; // dikirim lagi setelah simpanan yang berjalan selesai
+      cloudSaving = true;
+      cloudDirty = false;
       setSaveIndicator('saving');
+
+      const baseRev = cloudRev;
+      const newRev = baseRev + 1;
+      const docRef = fbDb.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC_ID);
+      const body = {
+        payload: JSON.parse(JSON.stringify(getPersistableState())),
+        logoDataUrl: window.__BB_LOGO_CLOUD__ || '',
+        rev: newRev,
+        writerId: CLIENT_ID,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentAdminUser.email || 'admin'
+      };
+      let failed = false;
       try {
-        const docRef = fbDb.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC_ID);
-        await docRef.set({
-          payload: JSON.parse(JSON.stringify(state)),
-          logoDataUrl: window.__BB_LOGO_CLOUD__ || '',
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-          updatedBy: currentAdminUser.email || 'admin'
-        }, { merge: true });
+        await fbDb.runTransaction(async tx => {
+          const cur = await tx.get(docRef);
+          const curRev = cur.exists ? (Number(cur.data().rev) || 0) : 0;
+          if (curRev !== baseRev) throw Object.assign(new Error('Data sudah diubah admin lain'), { bbConflict: true });
+          tx.set(docRef, body, { mergeFields: Object.keys(body) });
+        });
+        cloudRev = Math.max(cloudRev, newRev);
         setSaveIndicator('saved');
       } catch (err) {
-        console.error('Firestore save error:', err);
+        failed = true;
         setSaveIndicator('error');
-        showToast('Gagal menyimpan ke Firebase: ' + err.message, 'error');
+        if (err.bbConflict) {
+          cloudDirty = false;
+          showToast('Perubahan terakhir tidak tersimpan karena admin lain menyimpan lebih dulu. Data terbaru dimuat, silakan ulangi.', 'error');
+          // Muat data terbaru langsung, tanpa bergantung pada urutan datangnya listener
+          if (cloudRev === baseRev) setTimeout(() => location.reload(), 2500);
+          else setSaveIndicator('saved');
+        } else {
+          cloudDirty = true;
+          console.error('Firestore save error:', err);
+          showToast('Gagal menyimpan ke Firebase: ' + err.message + '. Jangan tutup tab ini, coba simpan lagi.', 'error');
+        }
+      } finally {
+        cloudSaving = false;
       }
+      if (!failed && cloudDirty) pushCloudState();
     }
 
     function loadState() {
@@ -1504,7 +1587,7 @@
       } catch (e) {
         console.error('Failed loading state:', e);
       }
-      return seed;
+      return normalizeState(seed, seed);
     }
 
     function normalizeState(parsed, seed) {
@@ -1521,11 +1604,17 @@
         price: Number(pkg.price != null ? pkg.price : s.settings.hargaBundling) || 0,
         paidAmount: Number(pkg.paidAmount) || 0
       }));
-      if (s.simOverride === undefined) s.simOverride = (parsed.simDate && parsed.simDate !== todayYMD() && !SERVER_MODE) ? false : !!parsed.simOverride;
-      if (!s.simOverride || !s.simDate) s.simDate = todayYMD();
+      // Tanggal simulasi hanya berlaku di tab ini, tidak pernah dimuat dari data tersimpan
+      s.simOverride = false;
+      s.simDate = todayYMD();
       if (!s.selectedYear) s.selectedYear = 'ALL';
       if (!s.activeTournament && s.tournaments.length) s.activeTournament = s.tournaments[0].name;
       return s;
+    }
+
+    // Data yang disimpan: tanpa tanggal simulasi
+    function getPersistableState() {
+      return { ...state, simOverride: false, simDate: todayYMD() };
     }
 
     function saveState() {
@@ -1552,9 +1641,10 @@
 
     function persist() {
       if (!SERVER_MODE) {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(getPersistableState())); }
         catch (e) { console.error('Failed local cache:', e); }
         if (fbDb && !isApplyingCloudUpdate) {
+          cloudDirty = true;
           clearTimeout(saveTimer);
           saveTimer = setTimeout(pushCloudState, 250);
         } else {
@@ -1564,7 +1654,7 @@
       }
       setSaveIndicator('saving');
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(pushState, 200);
+      saveTimer = setTimeout(() => { saveTimer = null; pushState(); }, 200);
     }
 
     async function pushState(keepalive) {
@@ -1572,11 +1662,13 @@
       if (saving) { savePending = true; return; }
       saving = true;
       try {
+        const body = JSON.stringify({ rev: serverRev, data: getPersistableState() });
         const res = await fetch('/api/state', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ rev: serverRev, data: state }),
-          keepalive: keepalive === true
+          body,
+          // browser menolak keepalive di atas 64 KB
+          keepalive: keepalive === true && new Blob([body]).size < 60000
         });
         if (res.status === 409) { showConflict(); }
         else if (res.ok) { const j = await res.json(); serverRev = j.rev; setSaveIndicator('saved'); }
@@ -1598,7 +1690,15 @@
 
     function flushPendingSave() {
       if (SERVER_MODE && saveTimer) { clearTimeout(saveTimer); saveTimer = null; pushState(true); }
+      else if (!SERVER_MODE && cloudDirty && !cloudSaving) pushCloudState();
     }
+    window.addEventListener('beforeunload', e => {
+      if (SERVER_MODE ? (saveTimer || saving) : (cloudDirty || cloudSaving)) {
+        flushPendingSave();
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
     window.addEventListener('pagehide', flushPendingSave);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') flushPendingSave();
@@ -1704,6 +1804,42 @@
       const val = Number(num) || 0;
       return 'Rp ' + val.toLocaleString('id-ID');
     }
+
+    /* Input nominal (data-money): titik atau koma sama-sama dianggap pemisah ribuan,
+       dan selalu ditampilkan rapi, misalnya 1.500.000 */
+    function parseMoney(v) {
+      if (typeof v === 'number') return Math.max(0, Math.round(v)) || 0;
+      return Number(String(v == null ? '' : v).replace(/\D/g, '').slice(0, 12)) || 0;
+    }
+
+    function formatMoney(v) {
+      if (v === '' || v == null) return '';
+      return String(parseMoney(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    // Untuk teks utuh (hasil tempel / Excel): buang sen di belakang, misalnya "Rp 90.000,00"
+    function parseMoneyText(v) {
+      if (typeof v === 'number') return parseMoney(v);
+      return parseMoney(String(v == null ? '' : v).trim().replace(/[.,]\d{1,2}$/, ''));
+    }
+
+    // Fase capture: dirapikan dulu sebelum handler oninput milik input dijalankan
+    document.addEventListener('input', e => {
+      const el = e.target;
+      if (!el || !el.matches || !el.matches('input[data-money]')) return;
+      const raw = el.value;
+      if (!/\d/.test(raw)) { el.value = ''; return; }
+      if (e.inputType === 'insertFromPaste') {
+        el.value = formatMoney(parseMoneyText(raw));
+        return;
+      }
+      const digitsAfter = raw.slice(el.selectionStart == null ? raw.length : el.selectionStart).replace(/\D/g, '').length;
+      const out = formatMoney(raw);
+      el.value = out;
+      let pos = out.length, left = digitsAfter;
+      while (pos > 0 && left > 0) { pos--; if (/\d/.test(out[pos])) left--; }
+      el.setSelectionRange(pos, pos);
+    }, true);
 
     function parseYMD(ymd) {
       if (!ymd) return null;
@@ -1811,7 +1947,7 @@
 
       const sessMap = {};
       const bundlingSessions = [...state.sessions]
-        .filter(s => normalizeMethodLabel(s.method) === BUNDLING_METHOD && s.reclubStatus !== 'Cancel Free' && s.reclubStatus !== 'Committee')
+        .filter(s => normalizeMethodLabel(s.method) === BUNDLING_METHOD && s.reclubStatus !== 'Cancel Free' && s.reclubStatus !== 'Committee' && s.reclubStatus !== RESCHEDULE_STATUS)
         .sort((a, b) => a.date.localeCompare(b.date));
 
       bundlingSessions.forEach(sess => {
@@ -1867,10 +2003,32 @@
       return Number(state.settings.tarifReguler || 0);
     }
 
+    function isPrivateBattingCat(category) {
+      return (category || '').toLowerCase() === PRIVATE_BATTING_CAT.toLowerCase();
+    }
+
+    // Tarif sesi: pakai tarif yang sudah dikunci di sesi, kalau belum ada pakai tarif SOP sekarang
+    function getSessionTarif(sess) {
+      return sess.tarifSesi != null ? Number(sess.tarifSesi) : getCategoryBaseTarif(sess.category);
+    }
+
+    function getSessionGloveTarif(sess) {
+      return sess && sess.tarifGlove != null ? Number(sess.tarifGlove) : Number(state.settings.sewaGlove || 0);
+    }
+
+    // Dipanggil sebelum tarif SOP diganti, supaya tagihan sesi lama tidak ikut berubah
+    function lockExistingSessionTarifs() {
+      state.sessions.forEach(s => {
+        if (s.tarifSesi == null) s.tarifSesi = getCategoryBaseTarif(s.category);
+        if (s.tarifGlove == null) s.tarifGlove = Number(state.settings.sewaGlove || 0);
+      });
+    }
+
     function baseSessionMetrics(sess) {
       const dueDate = addDaysYMD(sess.date, 1);
       const method = normalizeMethodLabel(sess.method);
-      const isFree = method === 'Sponsor/Free' || sess.reclubStatus === 'Cancel Free' || sess.reclubStatus === 'Committee';
+      const isMoved = sess.reclubStatus === RESCHEDULE_STATUS;
+      const isFree = isMoved || method === 'Sponsor/Free' || sess.reclubStatus === 'Cancel Free' || sess.reclubStatus === 'Committee';
       const isBundling = method === BUNDLING_METHOD;
       const covered = isBundling && !isFree && !!getBundleAlloc().sessMap[sess.id];
       const noQuota = isBundling && !isFree && !covered;
@@ -1878,14 +2036,15 @@
 
       const unitTarif = hasCustomSessionPrice(sess)
         ? Number(sess.customPrice)
-        : getCategoryBaseTarif(sess.category);
+        : getSessionTarif(sess);
 
-      const gloveFee = (!isFree && sess.sewaGlove) ? Number(state.settings.sewaGlove || 0) : 0;
+      const gloveFee = (!isFree && sess.sewaGlove) ? getSessionGloveTarif(sess) : 0;
       const billAmount = (isExempt ? 0 : unitTarif) + gloveFee;
       const paidAmount = isFree ? 0 : Number(sess.paidAmount || 0);
 
       let payStatus = 'Belom Bayar';
-      if (isFree) payStatus = 'Committee/Free';
+      if (isMoved) payStatus = RESCHEDULE_STATUS;
+      else if (isFree) payStatus = 'Committee/Free';
       else if ((covered && gloveFee === 0) || paidAmount >= billAmount) payStatus = 'Lunas';
 
       const overdue = payStatus === 'Belom Bayar' && state.simDate > dueDate;
@@ -1945,8 +2104,16 @@
       const batas = Number(state.settings.batasNunggakSesi || 2);
       const recaps = [];
 
+      const sessionsByPlayer = new Map();
+      scopedSessions.forEach(s => {
+        if (s.reclubStatus === RESCHEDULE_STATUS) return; // dihitung di sesi penggantinya
+        const k = nameKey(s.playerName);
+        if (!sessionsByPlayer.has(k)) sessionsByPlayer.set(k, []);
+        sessionsByPlayer.get(k).push(s);
+      });
+
       names.forEach((name, k) => {
-        const mine = scopedSessions.filter(s => nameKey(s.playerName) === k);
+        const mine = sessionsByPlayer.get(k) || [];
         let paidSessions = 0, unpaidSessions = 0, totalArrears = 0, overdue = 0;
         mine.forEach(s => {
           const m = computeSessionMetrics(s);
@@ -2009,10 +2176,10 @@
        ========================================================================= */
     function saveSettings() {
       if (!guardAdminAction()) return;
-      const tarif = Number(document.getElementById('param-tarif-reguler').value);
-      const tarifPB = Number(document.getElementById('param-tarif-private-batting').value);
-      const sewaGlove = Number(document.getElementById('param-sewa-glove').value);
-      const harga = Number(document.getElementById('param-harga-bundling').value);
+      const tarif = parseMoney(document.getElementById('param-tarif-reguler').value);
+      const tarifPB = parseMoney(document.getElementById('param-tarif-private-batting').value);
+      const sewaGlove = parseMoney(document.getElementById('param-sewa-glove').value);
+      const harga = parseMoney(document.getElementById('param-harga-bundling').value);
       const masa = Number(document.getElementById('param-masa-bundling').value);
       const batas = Number(document.getElementById('param-batas-nunggak').value);
       if (!(tarif >= 0) || !(tarifPB >= 0) || !(sewaGlove >= 0) || !(harga >= 0) || !(masa >= 1) || !(batas >= 1)) {
@@ -2020,6 +2187,9 @@
         return;
       }
       state.bundlingPackages.forEach(b => { if (b.price == null) b.price = state.settings.hargaBundling; });
+      if (tarif !== Number(state.settings.tarifReguler) || tarifPB !== Number(state.settings.tarifPrivateBatting) || sewaGlove !== Number(state.settings.sewaGlove)) {
+        lockExistingSessionTarifs();
+      }
       state.settings = {
         tarifReguler: tarif,
         tarifPrivateBatting: tarifPB,
@@ -2029,7 +2199,7 @@
         batasNunggakSesi: batas
       };
       saveState();
-      showToast('Parameter SOP disimpan & tagihan dihitung ulang.');
+      showToast('Parameter SOP disimpan. Tarif baru berlaku untuk sesi yang diinput setelah ini.');
     }
 
     function updateSimDate(value) {
@@ -2080,10 +2250,10 @@
     function renderDashboard() {
       document.getElementById('display-today-date').textContent = formatDisplayDate(state.simDate);
       document.getElementById('sim-date-input').value = state.simDate;
-      document.getElementById('param-tarif-reguler').value = state.settings.tarifReguler;
-      document.getElementById('param-tarif-private-batting').value = state.settings.tarifPrivateBatting;
-      document.getElementById('param-sewa-glove').value = state.settings.sewaGlove;
-      document.getElementById('param-harga-bundling').value = state.settings.hargaBundling;
+      document.getElementById('param-tarif-reguler').value = formatMoney(state.settings.tarifReguler);
+      document.getElementById('param-tarif-private-batting').value = formatMoney(state.settings.tarifPrivateBatting);
+      document.getElementById('param-sewa-glove').value = formatMoney(state.settings.sewaGlove);
+      document.getElementById('param-harga-bundling').value = formatMoney(state.settings.hargaBundling);
       document.getElementById('param-masa-bundling').value = state.settings.masaBundlingHari;
       document.getElementById('param-batas-nunggak').value = state.settings.batasNunggakSesi;
 
@@ -2261,8 +2431,7 @@
     function parseCustomPriceInput(rawVal) {
       const trimmed = String(rawVal == null ? '' : rawVal).trim();
       if (trimmed === '') return null;
-      const num = Number(trimmed);
-      return (!Number.isNaN(num) && num >= 0) ? num : null;
+      return /\d/.test(trimmed) ? parseMoney(trimmed) : null;
     }
 
     function processReclubPaste() {
@@ -2336,8 +2505,11 @@
       const sewaGlove = document.getElementById('manual-sess-sewa-glove').checked;
       const isFree = method === 'Sponsor/Free' || reclubStatus === 'Cancel Free' || reclubStatus === 'Committee';
       if (isFree) return 0;
-      const base = method === BUNDLING_METHOD ? 0 : (customPrice !== null ? customPrice : getCategoryBaseTarif(cat));
-      const glove = sewaGlove ? Number(state.settings.sewaGlove || 0) : 0;
+      const editing = state.sessions.find(s => s.id === document.getElementById('edit-sess-id').value);
+      const tarif = editing && isPrivateBattingCat(editing.category) === isPrivateBattingCat(cat)
+        ? getSessionTarif(editing) : getCategoryBaseTarif(cat);
+      const base = method === BUNDLING_METHOD ? 0 : (customPrice !== null ? customPrice : tarif);
+      const glove = sewaGlove ? getSessionGloveTarif(editing) : 0;
       return base + glove;
     }
 
@@ -2388,7 +2560,7 @@
       }
       document.getElementById('manual-sess-category').value = cat;
       document.getElementById('manual-sparring-opponent').value = sess.opponent || '';
-      document.getElementById('manual-sparring-price').value = hasCustomSessionPrice(sess) ? sess.customPrice : '';
+      document.getElementById('manual-sparring-price').value = formatMoney(hasCustomSessionPrice(sess) ? sess.customPrice : '');
       document.getElementById('manual-sess-name').value = sess.playerName;
       document.getElementById('manual-sess-reclub').value = sess.reclubStatus;
       document.getElementById('manual-sess-method').value = normalizeMethodLabel(sess.method);
@@ -2397,19 +2569,20 @@
 
       document.getElementById('manual-sess-paid-check-wrap').classList.add('hidden');
       document.getElementById('edit-payment-fields').classList.remove('hidden');
-      document.getElementById('manual-sess-paid-amount').value = Number(sess.paidAmount) || 0;
+      document.getElementById('manual-sess-paid-amount').value = formatMoney(Number(sess.paidAmount) || 0);
       document.getElementById('manual-sess-paid-date').value = sess.paidDate || '';
       document.getElementById('edit-sess-bill-hint').textContent = formatIDR(m.billAmount);
       document.getElementById('edit-sess-bill-hint').dataset.bill = m.billAmount;
 
       document.getElementById('new-category-box-manual').classList.add('hidden');
       handleCategoryChange('manual');
+      document.getElementById('manual-sewa-glove-label').textContent = `+${formatIDR(getSessionGloveTarif(sess))}`;
       openModal('modal-add-session');
     }
 
     function fillFullEditPaidAmount() {
       const bill = calcModalManualBill();
-      document.getElementById('manual-sess-paid-amount').value = bill;
+      document.getElementById('manual-sess-paid-amount').value = formatMoney(bill);
       if (!document.getElementById('manual-sess-paid-date').value) {
         document.getElementById('manual-sess-paid-date').value = state.simDate;
       }
@@ -2432,11 +2605,12 @@
       if (editId) {
         const sess = state.sessions.find(s => s.id === editId);
         if (!sess) return;
-        const paidAmount = Math.max(0, Number(document.getElementById('manual-sess-paid-amount').value) || 0);
+        const paidAmount = Math.max(0, parseMoney(document.getElementById('manual-sess-paid-amount').value) || 0);
         let paidDate = document.getElementById('manual-sess-paid-date').value;
         if (paidAmount > 0 && !paidDate) paidDate = state.simDate;
         if (paidAmount === 0 && method === 'Reguler') paidDate = '';
 
+        if (isPrivateBattingCat(sess.category) !== isPrivateBattingCat(category)) delete sess.tarifSesi;
         sess.date = date;
         sess.category = category;
         sess.opponent = opponent;
@@ -2497,7 +2671,7 @@
       const sess = state.sessions.find(s => s.id === id);
       if (!sess) return;
 
-      const newVal = Math.max(0, Number(inp.value) || 0);
+      const newVal = parseMoney(inp.value);
       sess.paidAmount = newVal;
       if (newVal > 0 && !sess.paidDate) sess.paidDate = state.simDate;
       if (newVal === 0) sess.paidDate = '';
@@ -2530,11 +2704,21 @@
       if (!sess) return;
       sess.sewaGlove = checked;
       saveState();
-      showToast(`${sess.playerName}: Sewa Glove ${checked ? 'aktif (+' + formatIDR(state.settings.sewaGlove) + ')' : 'nonaktif'}.`);
+      showToast(`${sess.playerName}: Sewa Glove ${checked ? 'aktif (+' + formatIDR(getSessionGloveTarif(sess)) + ')' : 'nonaktif'}.`);
     }
 
     function deleteSession(id) {
       if (!guardAdminAction()) return;
+      const target = state.sessions.find(s => s.id === id);
+      if (target && getRescheduleTarget(target)) {
+        showToast(`Sesi ini terhubung ke ${formatDisplayDate(getRescheduleTarget(target).date)}. Batalkan reschedule-nya dulu.`, 'warning');
+        return;
+      }
+      if (target && getRescheduleSource(target)) {
+        cancelReschedule(target.rescheduledFrom);
+        return;
+      }
+      if (!target || !confirm(`Hapus sesi ${target.playerName} (${formatDisplayDate(target.date)})? Tidak bisa dibatalkan.`)) return;
       selectedSessionIds.delete(id);
       if (inlineEditingPaidId === id) inlineEditingPaidId = null;
       state.sessions = state.sessions.filter(s => s.id !== id);
@@ -2546,6 +2730,11 @@
       if (!guardAdminAction()) return;
       const sess = state.sessions.find(s => s.id === id);
       if (!sess) return;
+      if (newStatus === RESCHEDULE_STATUS) {
+        renderRegulerTable(); // status baru berubah setelah tanggal pengganti disimpan
+        openRescheduleModal(id);
+        return;
+      }
       sess.reclubStatus = newStatus;
       if (newStatus === 'Committee' || newStatus === 'Cancel Free') {
         sess.paidAmount = 0;
@@ -2553,6 +2742,158 @@
       }
       saveState();
       showToast(`Status Reclub ${sess.playerName} diubah ke ${newStatus}`);
+    }
+
+    /* =========================================================================
+       RESCHEDULE: sesi lama <-> sesi pengganti
+       sesi lama      : reclubStatus 'Reschedule', rescheduledTo, rescheduledPrevStatus
+       sesi pengganti : rescheduledFrom, rescheduleUndo (null bila sesinya dibuat oleh reschedule)
+       Pembayaran, metode, dan tarif ikut pindah ke sesi pengganti.
+       ========================================================================= */
+    function isMovedStatus(m) { return m.payStatus === RESCHEDULE_STATUS; }
+
+    function getRescheduleTarget(s) {
+      return s.reclubStatus === RESCHEDULE_STATUS && s.rescheduledTo ? state.sessions.find(x => x.id === s.rescheduledTo) : undefined;
+    }
+
+    function getRescheduleSource(s) {
+      return s.rescheduledFrom ? state.sessions.find(x => x.id === s.rescheduledFrom && x.rescheduledTo === s.id) : undefined;
+    }
+
+    function getRescheduleText(s) {
+      const from = getRescheduleSource(s), to = getRescheduleTarget(s);
+      return [from ? 'Dari ' + formatDisplayDate(from.date) : '', to ? 'Ke ' + formatDisplayDate(to.date) : ''].filter(Boolean).join(', ');
+    }
+
+    function showRescheduleLink(id) {
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      const other = getRescheduleTarget(s) || getRescheduleSource(s);
+      if (other && !matchesSelectedYear(other.date)) {
+        state.selectedYear = 'ALL';
+        _calcCache = null;
+        refreshAllViews();
+      }
+      ['month', 'category', 'status'].forEach(k => { document.getElementById('filter-reguler-' + k).value = 'ALL'; });
+      document.getElementById('search-reguler-name').value = s.playerName;
+      renderRegulerTable();
+    }
+
+    function openRescheduleModal(id) {
+      if (!guardAdminAction()) return;
+      const s = state.sessions.find(x => x.id === id);
+      if (!s || s.reclubStatus === RESCHEDULE_STATUS) return;
+      const m = computeSessionMetrics(s);
+      document.getElementById('resch-id').value = id;
+      document.getElementById('resch-info').textContent =
+        `${s.playerName}, ${s.category || 'Intermediate'} ${formatDisplayDate(s.date)}. ` +
+        (m.paidAmount > 0 ? `Pembayaran ${formatIDR(m.paidAmount)} ikut pindah.` : m.covered ? 'Kuota bundling ikut pindah.' : m.billAmount > 0 ? 'Belum dibayar, tagihannya ikut pindah.' : 'Tidak ada tagihan.');
+      document.getElementById('resch-date').value = '';
+      const cats = [...new Set([...state.sessionCategories, s.category || 'Intermediate'])];
+      const sel = document.getElementById('resch-category');
+      sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      sel.value = s.category || 'Intermediate';
+      openModal('modal-reschedule');
+      document.getElementById('resch-date').focus();
+    }
+
+    function submitReschedule(e) {
+      e.preventDefault();
+      if (!guardAdminAction()) return;
+      const s = state.sessions.find(x => x.id === document.getElementById('resch-id').value);
+      const date = document.getElementById('resch-date').value;
+      const category = document.getElementById('resch-category').value;
+      if (!s || !date || s.reclubStatus === RESCHEDULE_STATUS) return;
+      if (date === s.date) { showToast('Pilih tanggal yang berbeda dari sesi sekarang.', 'error'); return; }
+
+      const oldCat = s.category || 'Intermediate';
+      const sameTarif = isPrivateBattingCat(oldCat) === isPrivateBattingCat(category);
+      const carried = {
+        method: s.method,
+        sewaGlove: !!s.sewaGlove,
+        customPrice: oldCat === category && hasCustomSessionPrice(s) ? s.customPrice : null,
+        paidAmount: Number(s.paidAmount) || 0,
+        paidDate: s.paidDate || ''
+      };
+      if (sameTarif) carried.tarifSesi = getSessionTarif(s);
+      carried.tarifGlove = getSessionGloveTarif(s);
+
+      let target = state.sessions.find(x => x.id !== s.id && x.date === date && (x.category || 'Intermediate') === category && nameKey(x.playerName) === nameKey(s.playerName));
+      if (target) {
+        if (target.reclubStatus === RESCHEDULE_STATUS || getRescheduleSource(target)) {
+          showToast(`Sesi ${formatDisplayDate(date)} sudah terhubung ke reschedule lain.`, 'error');
+          return;
+        }
+        if ((Number(target.paidAmount) || 0) > 0 && carried.paidAmount > 0) {
+          showToast(`${s.playerName} sudah punya pembayaran di sesi ${formatDisplayDate(date)}. Pilih tanggal lain.`, 'error');
+          return;
+        }
+        const undo = {};
+        ['method', 'sewaGlove', 'customPrice', 'paidAmount', 'paidDate', 'tarifSesi', 'tarifGlove', 'reclubStatus'].forEach(k => { undo[k] = target[k] === undefined ? null : target[k]; });
+        if ((Number(target.paidAmount) || 0) > 0) { carried.paidAmount = target.paidAmount; carried.paidDate = target.paidDate; }
+        carried.sewaGlove = carried.sewaGlove || !!target.sewaGlove;
+        Object.assign(target, carried, { reclubStatus: s.reclubStatus === 'Committee' ? 'Committee' : 'Confirmed', rescheduledFrom: s.id, rescheduleUndo: undo });
+      } else {
+        target = {
+          id: 'SES-RS-' + Date.now(), date, category,
+          opponent: oldCat === category ? (s.opponent || '') : '',
+          playerName: s.playerName,
+          reclubStatus: s.reclubStatus === 'Committee' ? 'Committee' : 'Confirmed',
+          ...carried, rescheduledFrom: s.id, rescheduleUndo: null
+        };
+        state.sessions.unshift(target);
+      }
+      s.rescheduledPrevStatus = s.reclubStatus;
+      s.reclubStatus = RESCHEDULE_STATUS;
+      s.rescheduledTo = target.id;
+      s.paidAmount = 0;
+      s.paidDate = '';
+
+      closeModal('modal-reschedule');
+      if (state.selectedYear !== 'ALL' && !matchesSelectedYear(date)) state.selectedYear = 'ALL';
+      saveState();
+      showToast(`${s.playerName} dipindah dari ${formatDisplayDate(s.date)} ke ${formatDisplayDate(date)}.`);
+      if (computeSessionMetrics(target).noQuota) {
+        showToast('Tanggal baru di luar masa atau kuota bundling, jadi sesi ini ditagih tarif biasa.', 'warning');
+      }
+    }
+
+    function cancelReschedule(id) {
+      if (!guardAdminAction()) return;
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      const target = getRescheduleTarget(s);
+      if (target && target.reclubStatus === RESCHEDULE_STATUS) {
+        showToast(`Sesi ${formatDisplayDate(target.date)} sudah dipindah lagi. Batalkan yang paling akhir dulu.`, 'warning');
+        return;
+      }
+      const undo = target && target.rescheduleUndo;
+      if (!confirm(`Batalkan reschedule ${s.playerName}? Sesi ${formatDisplayDate(s.date)} aktif lagi` +
+        (target ? ` dan sesi ${formatDisplayDate(target.date)} ${undo ? 'dikembalikan seperti semula' : 'dihapus'}. Pembayarannya ikut kembali.` : '.'))) return;
+
+      if (target) {
+        const targetHadPayment = undo && Number(undo.paidAmount) > 0;
+        if (!targetHadPayment) {
+          s.paidAmount = Number(target.paidAmount) || 0;
+          s.paidDate = target.paidDate || '';
+        }
+        if (undo) {
+          const paid = { paidAmount: target.paidAmount, paidDate: target.paidDate };
+          Object.keys(undo).forEach(k => { if (undo[k] === null && k !== 'customPrice') delete target[k]; else target[k] = undo[k]; });
+          if (targetHadPayment) Object.assign(target, paid);
+          delete target.rescheduledFrom;
+          delete target.rescheduleUndo;
+        } else {
+          selectedSessionIds.delete(target.id);
+          if (inlineEditingPaidId === target.id) inlineEditingPaidId = null;
+          state.sessions = state.sessions.filter(x => x.id !== target.id);
+        }
+      }
+      s.reclubStatus = s.rescheduledPrevStatus || 'Confirmed';
+      delete s.rescheduledTo;
+      delete s.rescheduledPrevStatus;
+      saveState();
+      showToast(`Reschedule ${s.playerName} dibatalkan.`);
     }
 
     function setRegulerDateSort(dir) {
@@ -2726,6 +3067,15 @@
       }
     }
 
+    // Tabel ditampilkan bertahap supaya tetap ringan saat datanya ribuan.
+    // Filter, pencarian, centang semua, dan export tetap memakai seluruh data.
+    const REGULER_PAGE = 100;
+    let regulerRowLimit = REGULER_PAGE;
+    function showMoreRegulerRows() {
+      regulerRowLimit += REGULER_PAGE;
+      renderRegulerTable();
+    }
+
     function renderRegulerTable() {
       updateRegulerSortUI();
       const canEdit = isEditAllowed();
@@ -2739,7 +3089,7 @@
         return;
       }
 
-      tbody.innerHTML = rows.map(({ s, m }) => {
+      tbody.innerHTML = rows.slice(0, regulerRowLimit).map(({ s, m }) => {
         const isChecked = canEdit && selectedSessionIds.has(s.id);
         const cat = esc(s.category || 'Intermediate');
         const methodDisplay = esc(normalizeMethodLabel(s.method));
@@ -2749,6 +3099,7 @@
 
         const statusBadge = m.payStatus === 'Lunas'
           ? 'bg-emerald-100 text-emerald-800'
+          : isMovedStatus(m) ? 'bg-sky-100 text-sky-800'
           : m.payStatus === 'Committee/Free'
             ? 'bg-indigo-100 text-indigo-800'
             : 'bg-rose-100 text-rose-800';
@@ -2769,13 +3120,20 @@
               ? 'bg-slate-100 text-slate-600 border-slate-200'
               : 'bg-white text-slate-700 border-slate-300';
 
-        const reclubOptions = ['Confirmed', 'Committee', 'Cancel Late (Hangus)', 'Cancel Free']
+        const reclubOptions = ['Confirmed', 'Committee', 'Cancel Late (Hangus)', 'Cancel Free', RESCHEDULE_STATUS]
           .map(opt => `<option value="${opt}" ${s.reclubStatus === opt ? 'selected' : ''}>${opt}</option>`)
           .join('');
 
-        const reclubCell = canEdit
+        const isMoved = s.reclubStatus === RESCHEDULE_STATUS;
+        const linkText = getRescheduleText(s);
+        const linkBtn = linkText
+          ? `<button type="button" data-id="${esc(s.id)}" onclick="showRescheduleLink(this.dataset.id)" title="Tampilkan kedua sesi yang terhubung" class="block mt-1 text-[11px] font-bold text-sky-700 underline underline-offset-2 hover:text-sky-900">${esc(linkText)}</button>`
+          : '';
+        const reclubCell = (isMoved
+          ? `<span class="inline-flex px-2.5 py-1 rounded-lg border text-[11px] font-semibold bg-sky-50 text-sky-800 border-sky-200">Reschedule</span>${canEdit ? `<button type="button" data-id="${esc(s.id)}" onclick="cancelReschedule(this.dataset.id)" class="ml-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100">Batalkan</button>` : ''}`
+          : canEdit
           ? `<select onchange="updateSessionReclubStatus('${s.id}', this.value)" class="rounded-lg border px-2.5 py-1 text-[11px] focus:ring-2 focus:ring-[#0F766E] focus:outline-none cursor-pointer ${reclubSelectStyle}">${reclubOptions}</select>`
-          : `<span class="inline-flex px-2.5 py-1 rounded-lg border text-[11px] ${reclubSelectStyle}">${esc(s.reclubStatus)}</span>`;
+          : `<span class="inline-flex px-2.5 py-1 rounded-lg border text-[11px] ${reclubSelectStyle}">${esc(s.reclubStatus)}</span>`) + linkBtn;
 
         const canToggle = m.billAmount > 0 && m.payStatus !== 'Committee/Free';
         const noQuotaBadge = m.noQuota ? `<span class="ml-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800" title="Tidak ada kuota bundling aktif — ditagih per sesi">tanpa kuota</span>` : '';
@@ -2789,7 +3147,7 @@
         if (canEdit && inlineEditingPaidId === s.id) {
           paidCellHtml = `
             <div class="inline-flex items-center justify-end gap-1">
-              <input type="number" id="inline-paid-input-${s.id}" value="${Number(s.paidAmount) || 0}" step="1000" min="0"
+              <input type="text" inputmode="numeric" autocomplete="off" data-money id="inline-paid-input-${s.id}" value="${formatMoney(s.paidAmount)}"
                 onkeydown="if(event.key==='Enter'){event.preventDefault();saveInlinePaidEdit('${s.id}');}else if(event.key==='Escape'){cancelInlinePaidEdit();}"
                 class="w-24 rounded-lg border border-[#0F766E] bg-white px-2 py-1 text-right text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E]" />
               <button type="button" onclick="saveInlinePaidEdit('${s.id}')" title="Simpan" class="px-2 py-1 rounded-lg bg-[#0F766E] text-white text-[11px] font-bold hover:bg-teal-800">✓</button>
@@ -2811,7 +3169,7 @@
           paidCellHtml = `<span class="font-semibold text-emerald-700">${formatIDR(m.paidAmount)}</span>${shortageNote}`;
         }
 
-        const gloveCell = canEdit
+        const gloveCell = canEdit && !isMoved
           ? `<label class="inline-flex items-center gap-1 cursor-pointer select-none">
                <input type="checkbox" ${s.sewaGlove ? 'checked' : ''} onchange="toggleSessionSewaGlove('${s.id}', this.checked)"
                  class="w-4 h-4 rounded border-slate-300 text-[#0F766E] focus:ring-[#0F766E] cursor-pointer" />
@@ -2836,7 +3194,7 @@
               <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${normalizeMethodLabel(s.method) === BUNDLING_METHOD ? 'bg-teal-50 text-[#0F766E]' : 'bg-slate-100 text-slate-700'}">${methodDisplay}</span>${noQuotaBadge}
             </td>
             <td class="py-3 px-4 text-center whitespace-nowrap">${gloveCell}</td>
-            <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${formatDisplayDate(m.dueDate)}</td>
+            <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${isMoved ? '-' : formatDisplayDate(m.dueDate)}</td>
             <td class="py-3 px-4 text-right font-medium text-slate-700 whitespace-nowrap">${formatIDR(m.billAmount)}${customTarifBadge}${gloveNoteBadge}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap">${paidCellHtml}</td>
             <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${s.paidDate ? formatDisplayDate(s.paidDate) : '-'}</td>
@@ -2844,7 +3202,7 @@
               <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${statusBadge}">${m.payStatus}</span>
             </td>
             <td class="py-3 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-full text-[11px] ${alertBadge}">${m.monitorAlert}</span>
+              ${isMoved ? '-' : `<span class="px-2.5 py-1 rounded-full text-[11px] ${alertBadge}">${m.monitorAlert}</span>`}
             </td>
             ${canEdit ? `<td class="py-3 px-4 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
@@ -2853,9 +3211,9 @@
                     ${m.payStatus === 'Lunas' ? 'Batal Lunas' : 'Lunasi'}
                   </button>
                 ` : ''}
-                <button onclick="openEditSessionModal('${s.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-[#1B365D] hover:bg-slate-100 transition" title="Edit detail & nominal">
+                ${isMoved ? '' : `<button onclick="openEditSessionModal('${s.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-[#1B365D] hover:bg-slate-100 transition" title="Edit detail & nominal">
                   ✏️
-                </button>
+                </button>`}
                 <button onclick="deleteSession('${s.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus">
                   🗑️
                 </button>
@@ -2863,7 +3221,11 @@
             </td>` : ''}
           </tr>
         `;
-      }).join('');
+      }).join('') + (rows.length > regulerRowLimit ? `
+        <tr><td colspan="${colSpan}" class="py-4 text-center text-slate-600">
+          Menampilkan ${regulerRowLimit} dari ${rows.length} sesi.
+          <button type="button" onclick="showMoreRegulerRows()" class="ml-2 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1B365D] font-bold">Tampilkan ${Math.min(REGULER_PAGE, rows.length - regulerRowLimit)} lagi</button>
+        </td></tr>` : '');
     }
 
     /* =========================================================================
@@ -2892,7 +3254,8 @@
             'Terbayar (Rp)': m.paidAmount,
             'Tanggal Bayar': s.paidDate || '',
             'Status Bayar': m.payStatus,
-            'Monitoring H+1': m.monitorAlert
+            'Monitoring H+1': m.monitorAlert,
+            'Reschedule': getRescheduleText(s)
           };
         });
     }
@@ -3135,7 +3498,8 @@
 
             const rawReclub = String(pickExcelCol(r, ['status reclub', 'reclub', 'kehadiran'])).trim().toLowerCase();
             let reclubStatus = 'Confirmed';
-            if (/late|hangus/.test(rawReclub)) reclubStatus = 'Cancel Late (Hangus)';
+            if (/reschedule/.test(rawReclub)) reclubStatus = RESCHEDULE_STATUS;
+            else if (/late|hangus/.test(rawReclub)) reclubStatus = 'Cancel Late (Hangus)';
             else if (/cancel|batal|free/.test(rawReclub)) reclubStatus = 'Cancel Free';
             else if (/committee|panitia/.test(rawReclub)) reclubStatus = 'Committee';
 
@@ -3149,7 +3513,7 @@
               if (findAvailableBundle(playerName, parsedDate)) method = BUNDLING_METHOD;
             }
 
-            const paidVal = Number(pickExcelCol(r, ['terbayar (rp)', 'terbayar', 'nominal terbayar', 'paid'])) || 0;
+            const paidVal = parseMoneyText(pickExcelCol(r, ['terbayar (rp)', 'terbayar', 'nominal terbayar', 'paid']));
             const paidDateVal = normalizeExcelDate(pickExcelCol(r, ['tanggal bayar', 'tgl bayar', 'paid date']))
               || (paidVal > 0 || (method !== 'Reguler' && !sewaGlove) ? parsedDate : '');
 
@@ -3163,7 +3527,7 @@
               playerName,
               reclubStatus,
               method,
-              paidAmount: (reclubStatus !== 'Cancel Free' && reclubStatus !== 'Committee' && method !== 'Sponsor/Free') ? paidVal : 0,
+              paidAmount: (reclubStatus !== RESCHEDULE_STATUS && reclubStatus !== 'Cancel Free' && reclubStatus !== 'Committee' && method !== 'Sponsor/Free') ? paidVal : 0,
               paidDate: paidDateVal
             });
             _calcCache = null;
@@ -3199,7 +3563,7 @@
       if (!guardAdminAction()) return;
       const playerName = document.getElementById('bundling-player-name').value.trim();
       const buyDate = document.getElementById('bundling-buy-date').value;
-      const paidAmount = Number(document.getElementById('bundling-paid-amount').value) || 0;
+      const paidAmount = parseMoney(document.getElementById('bundling-paid-amount').value) || 0;
       const notes = document.getElementById('bundling-notes').value.trim();
 
       if (!playerName || !buyDate) return;
@@ -3240,8 +3604,8 @@
       document.getElementById('edit-bnd-player-name').value = pkg.playerName;
       document.getElementById('edit-bnd-buy-date').value = pkg.buyDate;
       document.getElementById('edit-bnd-quota').value = Number(pkg.quotaTotal) || BUNDLING_QUOTA;
-      document.getElementById('edit-bnd-price').value = Number(pkg.price != null ? pkg.price : state.settings.hargaBundling) || 0;
-      document.getElementById('edit-bnd-paid').value = Number(pkg.paidAmount) || 0;
+      document.getElementById('edit-bnd-price').value = formatMoney(Number(pkg.price != null ? pkg.price : state.settings.hargaBundling) || 0);
+      document.getElementById('edit-bnd-paid').value = formatMoney(Number(pkg.paidAmount) || 0);
       document.getElementById('edit-bnd-notes').value = pkg.notes || '';
 
       openModal('modal-edit-bundling');
@@ -3257,8 +3621,8 @@
       const playerName = document.getElementById('edit-bnd-player-name').value.trim();
       const buyDate = document.getElementById('edit-bnd-buy-date').value;
       const quotaTotal = Math.max(1, Number(document.getElementById('edit-bnd-quota').value) || BUNDLING_QUOTA);
-      const price = Math.max(0, Number(document.getElementById('edit-bnd-price').value) || 0);
-      const paidAmount = Math.max(0, Number(document.getElementById('edit-bnd-paid').value) || 0);
+      const price = Math.max(0, parseMoney(document.getElementById('edit-bnd-price').value) || 0);
+      const paidAmount = Math.max(0, parseMoney(document.getElementById('edit-bnd-paid').value) || 0);
       const notes = document.getElementById('edit-bnd-notes').value.trim();
 
       if (!playerName || !buyDate) return;
@@ -3277,6 +3641,8 @@
 
     function deleteBundling(id) {
       if (!guardAdminAction()) return;
+      const target = state.bundlingPackages.find(b => b.id === id);
+      if (!target || !confirm(`Hapus paket bundling ${target.playerName} (${formatIDR(target.paidAmount)})? Tidak bisa dibatalkan.`)) return;
       state.bundlingPackages = state.bundlingPackages.filter(b => b.id !== id);
       saveState();
       showToast('Data paket bundling dihapus.');
@@ -3285,7 +3651,7 @@
     function renderBundlingTable() {
       const canEdit = isEditAllowed();
       document.getElementById('bundling-buy-date').value = state.simDate;
-      document.getElementById('bundling-paid-amount').value = state.settings.hargaBundling;
+      document.getElementById('bundling-paid-amount').value = formatMoney(state.settings.hargaBundling);
 
       const q = (document.getElementById('search-bundling-name')?.value || '').trim().toLowerCase();
       const fPay = document.getElementById('filter-bundling-pay')?.value || 'ALL';
@@ -3550,8 +3916,8 @@ Terima kasih kerja samanya! 🙏`;
       if (!activeObj) { showToast('Buat turnamen dulu untuk tahun ini.', 'error'); return; }
       document.getElementById('new-tp-tourn').value = activeObj.name;
       document.getElementById('new-tp-name').value = '';
-      document.getElementById('new-tp-fee').value = DEFAULT_TOURNAMENT_FEE;
-      document.getElementById('new-tp-dp').value = 0;
+      document.getElementById('new-tp-fee').value = formatMoney(DEFAULT_TOURNAMENT_FEE);
+      document.getElementById('new-tp-dp').value = formatMoney(0);
       document.getElementById('new-tp-lunas').checked = false;
       document.getElementById('new-tp-h7').value = activeObj.defaultH7 || addDaysYMD(state.simDate, 14);
       document.getElementById('new-tp-notes').value = '';
@@ -3559,20 +3925,20 @@ Terima kasih kerja samanya! 🙏`;
     }
 
     function toggleNewTournamentLunas(checked) {
-      const fee = Number(document.getElementById('new-tp-fee').value) || 0;
-      document.getElementById('new-tp-dp').value = checked ? fee : 0;
+      const fee = parseMoney(document.getElementById('new-tp-fee').value) || 0;
+      document.getElementById('new-tp-dp').value = formatMoney(checked ? fee : 0);
     }
 
     function syncNewTournamentLunas() {
       const cb = document.getElementById('new-tp-lunas');
       if (cb && cb.checked) {
-        document.getElementById('new-tp-dp').value = Number(document.getElementById('new-tp-fee').value) || 0;
+        document.getElementById('new-tp-dp').value = formatMoney(parseMoney(document.getElementById('new-tp-fee').value) || 0);
       }
     }
 
     function syncNewTournamentLunasCheckbox() {
-      const fee = Number(document.getElementById('new-tp-fee').value) || 0;
-      const dp = Number(document.getElementById('new-tp-dp').value) || 0;
+      const fee = parseMoney(document.getElementById('new-tp-fee').value) || 0;
+      const dp = parseMoney(document.getElementById('new-tp-dp').value) || 0;
       const cb = document.getElementById('new-tp-lunas');
       if (cb) cb.checked = fee > 0 && dp >= fee;
     }
@@ -3591,8 +3957,8 @@ Terima kasih kerja samanya! 🙏`;
       const team = document.getElementById('new-tp-team').value;
       const category = document.getElementById('new-tp-cat').value;
       const typed = document.getElementById('new-tp-name').value.trim();
-      const totalFee = category === 'Reguler' ? (Number(document.getElementById('new-tp-fee').value) || 0) : 0;
-      const dp = category === 'Reguler' ? (Number(document.getElementById('new-tp-dp').value) || 0) : 0;
+      const totalFee = category === 'Reguler' ? (parseMoney(document.getElementById('new-tp-fee').value) || 0) : 0;
+      const dp = category === 'Reguler' ? (parseMoney(document.getElementById('new-tp-dp').value) || 0) : 0;
       const h7Date = document.getElementById('new-tp-h7').value;
       const notes = document.getElementById('new-tp-notes').value.trim();
 
@@ -3648,6 +4014,11 @@ Terima kasih kerja samanya! 🙏`;
         saveState();
         showToast(`✅ ${entry.playerName} ditandai Lunas (+${formatIDR(added)})!`);
       } else {
+        const paid = computeTournamentRowMetrics(entry).totalPaid;
+        if (paid > 0 && !confirm(`Reset DP dan semua cicilan ${entry.playerName} (${formatIDR(paid)}) ke Rp 0?`)) {
+          renderTurnamenView();
+          return;
+        }
         ['dp', 'c1', 'c2', 'c3', 'c4', 'c5'].forEach(k => { entry[k] = 0; });
         saveState();
         showToast(`Pembayaran ${entry.playerName} di-reset ke Rp 0.`, 'warning');
@@ -3705,13 +4076,13 @@ Terima kasih kerja samanya! 🙏`;
 
     function getInstallmentModalValues() {
       return {
-        totalFee: Number(document.getElementById('inst-total-fee').value) || 0,
-        dp: Number(document.getElementById('inst-dp').value) || 0,
-        c1: Number(document.getElementById('inst-c1').value) || 0,
-        c2: Number(document.getElementById('inst-c2').value) || 0,
-        c3: Number(document.getElementById('inst-c3').value) || 0,
-        c4: Number(document.getElementById('inst-c4').value) || 0,
-        c5: Number(document.getElementById('inst-c5').value) || 0
+        totalFee: parseMoney(document.getElementById('inst-total-fee').value) || 0,
+        dp: parseMoney(document.getElementById('inst-dp').value) || 0,
+        c1: parseMoney(document.getElementById('inst-c1').value) || 0,
+        c2: parseMoney(document.getElementById('inst-c2').value) || 0,
+        c3: parseMoney(document.getElementById('inst-c3').value) || 0,
+        c4: parseMoney(document.getElementById('inst-c4').value) || 0,
+        c5: parseMoney(document.getElementById('inst-c5').value) || 0
       };
     }
 
@@ -3752,18 +4123,18 @@ Terima kasih kerja samanya! 🙏`;
           ];
           const empty = map.find(([k]) => v[k] === 0);
           if (empty) {
-            document.getElementById(empty[1]).value = rem;
+            document.getElementById(empty[1]).value = formatMoney(rem);
           } else {
-            document.getElementById('inst-c5').value = v.c5 + rem;
+            document.getElementById('inst-c5').value = formatMoney(v.c5 + rem);
           }
         }
       } else if (instModalPrevSnapshot) {
-        document.getElementById('inst-dp').value = instModalPrevSnapshot.dp;
-        document.getElementById('inst-c1').value = instModalPrevSnapshot.c1;
-        document.getElementById('inst-c2').value = instModalPrevSnapshot.c2;
-        document.getElementById('inst-c3').value = instModalPrevSnapshot.c3;
-        document.getElementById('inst-c4').value = instModalPrevSnapshot.c4;
-        document.getElementById('inst-c5').value = instModalPrevSnapshot.c5;
+        document.getElementById('inst-dp').value = formatMoney(instModalPrevSnapshot.dp);
+        document.getElementById('inst-c1').value = formatMoney(instModalPrevSnapshot.c1);
+        document.getElementById('inst-c2').value = formatMoney(instModalPrevSnapshot.c2);
+        document.getElementById('inst-c3').value = formatMoney(instModalPrevSnapshot.c3);
+        document.getElementById('inst-c4').value = formatMoney(instModalPrevSnapshot.c4);
+        document.getElementById('inst-c5').value = formatMoney(instModalPrevSnapshot.c5);
       }
       updateInstallmentModalSummary();
     }
@@ -3784,13 +4155,13 @@ Terima kasih kerja samanya! 🙏`;
       document.getElementById('inst-team').value = TEAM_DIVISIONS.includes(entry.team) ? entry.team : 'Non Batb';
       document.getElementById('inst-category').value = entry.category;
       document.getElementById('inst-override-status').value = entry.overrideStatus || 'AUTO';
-      document.getElementById('inst-total-fee').value = entry.totalFee;
-      document.getElementById('inst-dp').value = entry.dp;
-      document.getElementById('inst-c1').value = entry.c1;
-      document.getElementById('inst-c2').value = entry.c2;
-      document.getElementById('inst-c3').value = entry.c3;
-      document.getElementById('inst-c4').value = entry.c4;
-      document.getElementById('inst-c5').value = entry.c5;
+      document.getElementById('inst-total-fee').value = formatMoney(entry.totalFee);
+      document.getElementById('inst-dp').value = formatMoney(entry.dp);
+      document.getElementById('inst-c1').value = formatMoney(entry.c1);
+      document.getElementById('inst-c2').value = formatMoney(entry.c2);
+      document.getElementById('inst-c3').value = formatMoney(entry.c3);
+      document.getElementById('inst-c4').value = formatMoney(entry.c4);
+      document.getElementById('inst-c5').value = formatMoney(entry.c5);
       document.getElementById('inst-notes').value = entry.notes || '';
 
       updateInstallmentModalSummary();
@@ -3807,13 +4178,13 @@ Terima kasih kerja samanya! 🙏`;
       entry.team = document.getElementById('inst-team').value;
       entry.category = document.getElementById('inst-category').value;
       entry.overrideStatus = document.getElementById('inst-override-status').value;
-      entry.totalFee = Number(document.getElementById('inst-total-fee').value) || 0;
-      entry.dp = Number(document.getElementById('inst-dp').value) || 0;
-      entry.c1 = Number(document.getElementById('inst-c1').value) || 0;
-      entry.c2 = Number(document.getElementById('inst-c2').value) || 0;
-      entry.c3 = Number(document.getElementById('inst-c3').value) || 0;
-      entry.c4 = Number(document.getElementById('inst-c4').value) || 0;
-      entry.c5 = Number(document.getElementById('inst-c5').value) || 0;
+      entry.totalFee = parseMoney(document.getElementById('inst-total-fee').value) || 0;
+      entry.dp = parseMoney(document.getElementById('inst-dp').value) || 0;
+      entry.c1 = parseMoney(document.getElementById('inst-c1').value) || 0;
+      entry.c2 = parseMoney(document.getElementById('inst-c2').value) || 0;
+      entry.c3 = parseMoney(document.getElementById('inst-c3').value) || 0;
+      entry.c4 = parseMoney(document.getElementById('inst-c4').value) || 0;
+      entry.c5 = parseMoney(document.getElementById('inst-c5').value) || 0;
       entry.notes = document.getElementById('inst-notes').value.trim();
 
       closeModal('modal-installment');
@@ -3823,13 +4194,69 @@ Terima kasih kerja samanya! 🙏`;
 
     function deleteTournamentEntry(id) {
       if (!guardAdminAction()) return;
+      const target = state.tournamentEntries.find(e => e.id === id);
+      if (!target || !confirm(`Hapus ${target.playerName} dari ${target.tournament} beserta data pembayarannya? Tidak bisa dibatalkan.`)) return;
       selectedTournamentEntryIds.delete(id);
       state.tournamentEntries = state.tournamentEntries.filter(e => e.id !== id);
       saveState();
       showToast('Peserta turnamen dihapus.');
     }
 
+    // Hasil pencarian nama: tunggakan di SEMUA turnamen (semua tahun), bukan cuma tab yang aktif
+    function renderTournamentArrearsSearch() {
+      const box = document.getElementById('tournament-search-arrears');
+      const q = nameKey(document.getElementById('search-turnamen-name').value);
+      const matches = q.length < 2 ? [] : state.tournamentEntries.filter(e => nameKey(e.playerName).includes(q));
+      box.classList.toggle('hidden', !matches.length);
+      if (!matches.length) { box.innerHTML = ''; return; }
+
+      const players = new Map();
+      matches.forEach(e => {
+        const k = nameKey(e.playerName);
+        if (!players.has(k)) players.set(k, { name: e.playerName, total: 0, joined: 0, rows: [] });
+        const p = players.get(k), m = computeTournamentRowMetrics(e);
+        p.joined += 1;
+        if (!m.isAlreadySettled && m.remaining > 0) { p.total += m.remaining; p.rows.push({ e, m }); }
+      });
+      const all = [...players.values()];
+      const owing = all.filter(p => p.rows.length).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+      const clear = all.filter(p => !p.rows.length).map(p => p.name).sort((a, b) => a.localeCompare(b));
+      const canEdit = isEditAllowed();
+
+      box.innerHTML = `
+        <h3 class="text-sm font-bold text-[#1B365D]">Tunggakan di semua turnamen</h3>
+        ${owing.length ? `<div class="mt-3 space-y-4 max-h-96 overflow-y-auto">${owing.map(p => `
+          <div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <p class="text-sm font-bold text-slate-900">${esc(p.name)} <span class="text-xs font-semibold text-slate-500">nunggak di ${p.rows.length} dari ${p.joined} turnamen</span></p>
+              <p class="text-sm font-extrabold text-rose-600">Total ${formatIDR(p.total)}</p>
+            </div>
+            <ul class="mt-1.5 divide-y divide-slate-100 border-y border-slate-100 text-xs">${p.rows.sort((a, b) => String(a.e.h7Date).localeCompare(String(b.e.h7Date))).map(({ e, m }) => `
+              <li class="py-2 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-[#1B365D]">${esc(e.tournament)} <span class="font-semibold text-slate-500">${esc(e.team)}</span></p>
+                  <p class="text-slate-500">Terbayar ${formatIDR(m.totalPaid)} dari ${formatIDR(e.totalFee)}. Tenggat ${formatDisplayDate(e.h7Date)}${m.h7Alert === 'LEWAT TENGGAT H-7' ? ' <strong class="text-rose-600">(sudah lewat)</strong>' : ''}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-rose-600">${formatIDR(m.remaining)}</span>
+                  <button type="button" data-name="${esc(e.tournament)}" onclick="openTournamentFromSearch(this.dataset.name)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1B365D] font-bold">Lihat</button>
+                  ${canEdit ? `<button type="button" data-id="${esc(e.id)}" onclick="openInstallmentModal(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-[#1B365D] hover:bg-[#122540] text-white font-bold">Bayar</button>` : ''}
+                </div>
+              </li>`).join('')}
+            </ul>
+          </div>`).join('')}</div>` : ''}
+        ${clear.length ? `<p class="mt-3 text-xs text-slate-600">Tidak ada tunggakan: ${esc(clear.slice(0, 10).join(', '))}${clear.length > 10 ? ` dan ${clear.length - 10} lainnya` : ''}</p>` : ''}
+      `;
+    }
+
+    function openTournamentFromSearch(name) {
+      // Turnamen di luar tahun yang sedang difilter tidak punya tab, jadi filter tahunnya dibuka
+      if (!getVisibleTournaments().some(t => t.name === name)) state.selectedYear = 'ALL';
+      selectTournament(name);
+    }
+
     function renderTurnamenView() {
+      renderTournamentArrearsSearch();
       const canEdit = isEditAllowed();
       if (!canEdit) selectedTournamentEntryIds.clear();
 
@@ -4013,14 +4440,27 @@ Terima kasih kerja samanya! 🙏`;
     /* =========================================================================
        EXPORT CSV, BACKUP JSON, RESTORE, RESET & INIT
        ========================================================================= */
+    function toggleExportMenu(open) {
+      const menu = document.getElementById('export-menu');
+      const show = open === undefined ? menu.classList.contains('hidden') : open;
+      menu.classList.toggle('hidden', !show);
+      document.getElementById('btn-export').setAttribute('aria-expanded', String(show));
+    }
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#export-wrap')) toggleExportMenu(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') toggleExportMenu(false);
+    });
+
     function exportAllCSV() {
       const escCsv = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
       const lines = ['"=== REKAP LATIHAN REGULER ==="',
-        ['Tanggal', 'Kategori', 'Lawan Sparring', 'Pemain', 'Status Reclub', 'Metode', 'Sewa Glove', 'Batas H+1', 'Tagihan', 'Terbayar', 'Tgl Bayar', 'Status', 'Monitoring'].map(escCsv).join(',')
+        ['Tanggal', 'Kategori', 'Lawan Sparring', 'Pemain', 'Status Reclub', 'Metode', 'Sewa Glove', 'Batas H+1', 'Tagihan', 'Terbayar', 'Tgl Bayar', 'Status', 'Monitoring', 'Reschedule'].map(escCsv).join(',')
       ];
       getYearSessions().forEach(s => {
         const m = computeSessionMetrics(s);
-        lines.push([s.date, s.category || 'Intermediate', s.opponent || '', s.playerName, s.reclubStatus, normalizeMethodLabel(s.method), s.sewaGlove ? 'Ya' : 'Tidak', m.dueDate, m.billAmount, m.paidAmount, s.paidDate, m.payStatus, m.monitorAlert].map(escCsv).join(','));
+        lines.push([s.date, s.category || 'Intermediate', s.opponent || '', s.playerName, s.reclubStatus, normalizeMethodLabel(s.method), s.sewaGlove ? 'Ya' : 'Tidak', m.dueDate, m.billAmount, m.paidAmount, s.paidDate, m.payStatus, m.monitorAlert, getRescheduleText(s)].map(escCsv).join(','));
       });
 
       lines.push('', '"=== PAKET BUNDLING 5X ==="',
@@ -4050,7 +4490,7 @@ Terima kasih kerja samanya! 🙏`;
     }
 
     function backupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(getPersistableState(), null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -4068,10 +4508,16 @@ Terima kasih kerja samanya! 🙏`;
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
-          const parsed = JSON.parse(e.target.result);
+          let parsed = JSON.parse(e.target.result);
+          // state.json dari versi lokal membungkus datanya di dalam "data"
+          if (parsed && !parsed.sessions && parsed.data && parsed.data.sessions) parsed = parsed.data;
           if (!parsed.sessions || !parsed.bundlingPackages || !parsed.tournamentEntries) {
             throw new Error('Format JSON tidak valid');
           }
+          const lastDate = list => list.reduce((x, s) => (s.date > x ? s.date : x), '');
+          if (!confirm(`Restore akan MENGGANTI semua data sekarang.\n\n` +
+            `Sekarang: ${state.sessions.length} sesi, terakhir ${formatDisplayDate(lastDate(state.sessions))}\n` +
+            `File ini: ${parsed.sessions.length} sesi, terakhir ${formatDisplayDate(lastDate(parsed.sessions))}\n\nLanjutkan?`)) return;
           state = normalizeState(parsed, getSeedData());
           selectedSessionIds.clear();
           selectedTournamentEntryIds.clear();
@@ -4103,7 +4549,7 @@ Terima kasih kerja samanya! 🙏`;
 
     function executeResetDemo() {
       if (!guardAdminAction()) return;
-      state = getSeedData();
+      state = normalizeState(getSeedData());
       selectedSessionIds.clear();
       selectedTournamentEntryIds.clear();
       inlineEditingPaidId = null;
@@ -4145,6 +4591,9 @@ Terima kasih kerja samanya! 🙏`;
       const def = document.getElementById('club-logo-default');
       if (src) {
         img.src = src;
+        // Logo bawaan punya ruang kosong di atas & bawah, jadi dipotong; logo upload ditampilkan utuh
+        img.classList.toggle('object-cover', src === GITHUB_DEFAULT_LOGO);
+        img.classList.toggle('object-contain', src !== GITHUB_DEFAULT_LOGO);
         img.classList.remove('hidden');
         def.classList.add('hidden');
       } else {
@@ -4153,27 +4602,63 @@ Terima kasih kerja samanya! 🙏`;
       }
     }
 
-    const LOGO_KEY = 'bat_buddies_logo_v1';
-    const GITHUB_DEFAULT_LOGO = 'https://raw.githubusercontent.com/vinaagustina7/NAMA-REPO/main/NAMA-FILE.png';
-
-    function applyLogo() {
-      let src = GITHUB_DEFAULT_LOGO;
-      try {
-        const customSrc = SERVER_MODE
-          ? (window.__BB_LOGO__ || '')
-          : (window.__BB_LOGO_CLOUD__ || localStorage.getItem(LOGO_KEY) || '');
-        if (customSrc) src = customSrc;
-      } catch (e) {}
-      const img = document.getElementById('club-logo');
-      const def = document.getElementById('club-logo-default');
-      if (src) {
-        img.src = src;
-        img.classList.remove('hidden');
-        def.classList.add('hidden');
-      } else {
-        img.classList.add('hidden');
-        def.classList.remove('hidden');
+    // Cari area gambar tanpa pinggiran kosong (warna sama dengan pojok kiri atas)
+    function getLogoContentBox(im) {
+      const full = { x: 0, y: 0, w: im.width, h: im.height };
+      const k = Math.min(1, 300 / Math.max(im.width, im.height));
+      const w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(im, 0, 0, w, h);
+      const px = ctx.getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const diff = Math.abs(px[i + 3] - px[3]) + (px[i + 3] < 16 ? 0 :
+          Math.abs(px[i] - px[0]) + Math.abs(px[i + 1] - px[1]) + Math.abs(px[i + 2] - px[2]));
+        if (diff > 90) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       }
+      if (x1 < 0) return full;
+      const pad = Math.round(Math.max(w, h) * 0.03);
+      x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad);
+      x1 = Math.min(w, x1 + 1 + pad); y1 = Math.min(h, y1 + 1 + pad);
+      return { x: x0 / k, y: y0 / k, w: Math.min(im.width - x0 / k, (x1 - x0) / k), h: Math.min(im.height - y0 / k, (y1 - y0) / k) };
+    }
+
+    function uploadLogo(ev) {
+      const file = ev.target.files[0];
+      ev.target.value = '';
+      if (!guardAdminAction()) return;
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const im = new Image();
+        im.onload = function() {
+          const b = getLogoContentBox(im);
+          const max = 480, scale = Math.min(1, max / Math.max(b.w, b.h));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(b.w * scale));
+          c.height = Math.max(1, Math.round(b.h * scale));
+          c.getContext('2d').drawImage(im, b.x, b.y, b.w, b.h, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL('image/png');
+          if (SERVER_MODE) {
+            window.__BB_LOGO__ = dataUrl;
+            fetch('/api/logo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dataUrl }) })
+              .then(r => { if (!r.ok) showToast('Gagal menyimpan logo ke komputer.', 'error'); });
+          } else {
+            window.__BB_LOGO_CLOUD__ = dataUrl;
+            try { localStorage.setItem(LOGO_KEY, dataUrl); } catch (err) {}
+            if (fbDb && currentAdminUser) {
+              pushCloudState();
+            }
+          }
+          applyLogo();
+          showToast('Logo diperbarui.');
+        };
+        im.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
