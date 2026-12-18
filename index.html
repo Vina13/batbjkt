@@ -31,6 +31,26 @@
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
+    /* Tampilan HP: nama pemain tetap kelihatan saat tabel digeser, tombol lebih mudah ditekan */
+    @media (max-width: 639px) {
+      /* Tabel jadi kartu: satu baris = satu kartu, label diambil dari judul kolom */
+      .card-table, .card-table tbody { display: block; }
+      .card-table { padding: 12px; }
+      .card-table thead { display: none; }
+      .card-table tbody tr { display: flex; flex-direction: column; border: 1px solid #e2e8f0; border-radius: 14px; padding: 4px 14px; margin-bottom: 12px; background: #fff; }
+      .card-table tbody td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0 !important; text-align: right !important; white-space: normal !important; max-width: none !important; border-top: 1px solid #f1f5f9; }
+      .card-table tbody td::before { content: attr(data-label); flex: 1 0 auto; font-size: 11px; font-weight: 600; color: #64748b; text-align: left; }
+      .card-table tbody td.sticky-name { order: -1; position: static; box-shadow: none; background: transparent; border-top: 0; justify-content: flex-start; text-align: left !important; font-size: 15px; }
+      .card-table tbody td.sticky-name::before, .card-table tbody td[colspan]::before { content: none; }
+      .card-table tbody td[colspan] { justify-content: center; text-align: center !important; border-top: 0; }
+      .card-table tbody tr:has(td[colspan]) { border: 0; }
+      .card-table tbody td.m-hide { display: none; }
+      .sticky-name { position: sticky; left: 0; z-index: 2; background: #fff; box-shadow: 6px 0 8px -6px rgba(15, 23, 42, .25); white-space: normal !important; min-width: 110px; max-width: 140px; }
+      thead .sticky-name { background: #f8fafc; }
+      .tab-btn { padding: .5rem .75rem; }
+      .view-section table button, .view-section table select { min-height: 36px; }
+      .view-section table input[type="checkbox"] { width: 20px; height: 20px; }
+    }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .tab-active {
       background-color: #FFFFFF !important;
@@ -50,7 +70,7 @@
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <!-- Brand Logo & Title -->
         <div class="flex items-center gap-4">
-          <label id="logo-wrap" title="Klik untuk mengganti logo (Admin only saat Cloud aktif)" class="h-24 w-40 sm:h-32 sm:w-56 rounded-2xl bg-black flex items-center justify-center shadow-md border border-slate-600/60 shrink-0 cursor-pointer overflow-hidden">
+          <label id="logo-wrap" title="Klik untuk mengganti logo (Admin only saat Cloud aktif)" class="h-16 w-28 sm:h-32 sm:w-56 rounded-xl sm:rounded-2xl bg-black flex items-center justify-center shadow-md border border-slate-600/60 shrink-0 cursor-pointer overflow-hidden">
             <img id="club-logo" src="https://raw.githubusercontent.com/Vina13/batbjkt/main/logo.png" alt="Logo Bat Buddies" class="w-full h-full object-cover" />
             <svg id="club-logo-default" viewBox="0 0 64 40" class="w-full h-full hidden" aria-label="Logo Bat Buddies">
               <rect x="2" y="17" width="40" height="7" rx="3.5" transform="rotate(-24 2 17)" fill="#F5C242"/>
@@ -61,10 +81,10 @@
           </label>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Bat Buddies Finance Manager</h1>
+              <h1 class="text-base sm:text-xl font-extrabold tracking-tight leading-tight">Bat Buddies Finance Manager</h1>
               <span id="role-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30">👀 View Only</span>
             </div>
-            <p class="text-xs text-slate-300">Rekapitulasi Bat Buddies</p>
+            <p class="hidden sm:block text-xs text-slate-300">Rekapitulasi Bat Buddies</p>
             <p id="save-indicator" class="text-[11px] text-teal-200 mt-0.5"></p>
           </div>
         </div>
@@ -84,6 +104,12 @@
             </select>
           </div>
 
+          <button type="button" id="btn-header-more" onclick="toggleHeaderMore()" aria-expanded="false" aria-controls="header-more" class="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white">
+            Lainnya
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="header-more" class="hidden sm:contents w-full">
+          <div class="flex flex-wrap items-center gap-2 sm:contents">
           <div id="export-wrap" class="relative">
             <button type="button" id="btn-export" onclick="toggleExportMenu()" aria-haspopup="true" aria-expanded="false" aria-controls="export-menu" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -107,11 +133,13 @@
           <button onclick="openConfirmReset()" class="admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 transition">
             Reset Data
           </button>
+          </div>
+          </div>
         </div>
       </div>
 
       <!-- Navigation Tabs -->
-      <nav class="mt-4 flex overflow-x-auto pb-1 gap-2 no-scrollbar" aria-label="Tabs">
+      <nav class="mt-4 flex flex-wrap sm:flex-nowrap sm:overflow-x-auto pb-1 gap-2 no-scrollbar" aria-label="Tabs">
         <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-white/10 text-slate-200 hover:bg-white/20">
           <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.2" fill="#2DD4BF"/><path d="M7 17v3.5M17 17v3.5M7 13.5v-2.5M12 13.5V7.5M17 13.5v-4"/></svg> Dashboard & SOP
         </button>
@@ -482,7 +510,7 @@
       <!-- Regular Sessions Table -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="card-table w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 <th class="admin-col py-3.5 px-3 text-center w-10">
@@ -495,7 +523,7 @@
                   </button>
                 </th>
                 <th class="py-3.5 px-4">Kategori Latihan</th>
-                <th class="py-3.5 px-4">Nama Pemain</th>
+                <th class="sticky-name py-3.5 px-4">Nama Pemain</th>
                 <th class="py-3.5 px-4">Status Reclub</th>
                 <th class="py-3.5 px-4">Metode Bayar</th>
                 <th class="py-3.5 px-4 text-center">Sewa Glove</th>
@@ -571,7 +599,7 @@
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="card-table w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 <th class="py-3.5 px-4">Nama Pemain</th>
@@ -626,10 +654,10 @@
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="card-table w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                <th class="py-3.5 px-4">Nama Pemain</th>
+                <th class="sticky-name py-3.5 px-4">Nama Pemain</th>
                 <th class="py-3.5 px-4">Tim</th>
                 <th class="py-3.5 px-4 text-center">Total Sesi</th>
                 <th class="py-3.5 px-4 text-center">Sesi Lunas</th>
@@ -704,7 +732,7 @@
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="card-table w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 <th class="admin-col py-3.5 px-3 text-center whitespace-nowrap" title="Centang untuk tandai Bayar Lunas">
@@ -714,7 +742,7 @@
                   </label>
                 </th>
                 <th class="py-3.5 px-3">Tim</th>
-                <th class="py-3.5 px-3">Nama Pemain</th>
+                <th class="sticky-name py-3.5 px-3">Nama Pemain</th>
                 <th class="py-3.5 px-3">Kategori</th>
                 <th class="py-3.5 px-3 text-right">Total Biaya</th>
                 <th class="py-3.5 px-3 text-right">DP</th>
@@ -3209,7 +3237,7 @@
               <span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-[#1B365D] border border-indigo-100">${cat}</span>
               ${oppBadge}
             </td>
-            <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${esc(s.playerName)}</td>
+            <td class="sticky-name py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${esc(s.playerName)}</td>
             <td class="py-3 px-4 whitespace-nowrap">${reclubCell}</td>
             <td class="py-3 px-4 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${normalizeMethodLabel(s.method) === BUNDLING_METHOD ? 'bg-teal-50 text-[#0F766E]' : 'bg-slate-100 text-slate-700'}">${methodDisplay}</span>${noQuotaBadge}
@@ -3786,7 +3814,7 @@
 
         return `
           <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap"><button type="button" data-id="${esc(b.id)}" onclick="openBundlingDetail(this.dataset.id)" title="Lihat latihan yang memakai paket ini" class="font-bold text-[#1B365D] underline decoration-slate-300 underline-offset-4 hover:decoration-[#1B365D]">${esc(b.playerName)}</button>${carryBadge}</td>
+            <td class="sticky-name py-3 px-4 font-bold text-slate-900 whitespace-nowrap"><button type="button" data-id="${esc(b.id)}" onclick="openBundlingDetail(this.dataset.id)" title="Lihat latihan yang memakai paket ini" class="font-bold text-[#1B365D] underline decoration-slate-300 underline-offset-4 hover:decoration-[#1B365D]">${esc(b.playerName)}</button>${carryBadge}</td>
             <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${formatDisplayDate(b.buyDate)}</td>
             <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${formatDisplayDate(b.expiryDate)}</td>
             <td class="py-3 px-4 text-right text-slate-600 whitespace-nowrap">${formatIDR(b.price)}</td>
@@ -3851,7 +3879,7 @@
 
         return `
           <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${esc(p.name)}</td>
+            <td class="sticky-name py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${esc(p.name)}</td>
             <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${teamCell}</td>
             <td class="py-3 px-4 text-center font-medium">${p.totalSessions}</td>
             <td class="py-3 px-4 text-center text-emerald-700 font-semibold">${p.paidSessions}</td>
@@ -4547,15 +4575,15 @@
           <tr class="${isBulkSelected ? 'bg-teal-50/60' : 'hover:bg-slate-50/80'} transition">
             ${canEdit ? `<td class="py-3 px-3 text-center whitespace-nowrap">${lunasCell}</td>` : ''}
             <td class="py-3 px-3 whitespace-nowrap">${teamBadge}</td>
-            <td class="py-3 px-3 font-bold text-slate-900 whitespace-nowrap">${esc(e.playerName)}</td>
+            <td class="sticky-name py-3 px-3 font-bold text-slate-900 whitespace-nowrap">${esc(e.playerName)}</td>
             <td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">${esc(e.category)}</span></td>
             <td class="py-3 px-3 text-right whitespace-nowrap">${formatIDR(e.totalFee)}</td>
-            <td class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${formatIDR(e.dp)}</td>
-            <td class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${formatIDR(e.c1)}</td>
-            <td class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${formatIDR(e.c2)}</td>
-            <td class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${formatIDR(e.c3)}</td>
-            <td class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${formatIDR(e.c4)}</td>
-            <td class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${formatIDR(e.c5)}</td>
+            <td data-mhide-zero class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${formatIDR(e.dp)}</td>
+            <td data-mhide-zero class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${formatIDR(e.c1)}</td>
+            <td data-mhide-zero class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${formatIDR(e.c2)}</td>
+            <td data-mhide-zero class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${formatIDR(e.c3)}</td>
+            <td data-mhide-zero class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${formatIDR(e.c4)}</td>
+            <td data-mhide-zero class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${formatIDR(e.c5)}</td>
             <td class="py-3 px-3 text-slate-500 whitespace-nowrap">${formatDisplayDate(e.h7Date)}</td>
             <td class="py-3 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">${formatIDR(m.totalPaid)}</td>
             <td class="py-3 px-3 text-right font-extrabold ${m.remaining > 0 ? 'text-rose-600' : 'text-slate-600'} whitespace-nowrap">${formatIDR(m.remaining)}</td>
@@ -4584,6 +4612,35 @@
     /* =========================================================================
        EXPORT CSV, BACKUP JSON, RESTORE, RESET & INIT
        ========================================================================= */
+    // Label tiap sel diambil dari judul kolom, dipakai tampilan kartu di HP
+    function labelTableCells(tbody) {
+      const table = tbody.closest('table');
+      const heads = [...table.querySelectorAll('thead th')].filter(th => !th.classList.contains('hidden'));
+      tbody.querySelectorAll('tr').forEach(tr => {
+        [...tr.children].forEach((td, i) => {
+          if (td.hasAttribute('colspan')) return;
+          const th = heads[i];
+          let label = th ? th.textContent.replace(/\s+/g, ' ').replace(/\s*[↓↑].*$/, '').trim() : '';
+          if (th && !label && th.querySelector('input[type="checkbox"]')) label = 'Pilih';
+          td.dataset.label = label;
+          const text = td.textContent.trim();
+          td.classList.toggle('m-hide', !td.querySelector('input,select,button') && (text === '-' || text === '' || (td.dataset.mhideZero !== undefined && text === 'Rp 0')));
+        });
+      });
+    }
+    ['reguler-table-body', 'bundling-table-body', 'rekap-table-body', 'turnamen-table-body'].forEach(id => {
+      const tb = document.getElementById(id);
+      if (!tb) return;
+      new MutationObserver(() => labelTableCells(tb)).observe(tb, { childList: true });
+    });
+
+    function toggleHeaderMore() {
+      const box = document.getElementById('header-more');
+      const show = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !show);
+      document.getElementById('btn-header-more').setAttribute('aria-expanded', String(show));
+    }
+
     function toggleExportMenu(open) {
       const menu = document.getElementById('export-menu');
       const show = open === undefined ? menu.classList.contains('hidden') : open;
