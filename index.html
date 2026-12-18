@@ -122,7 +122,7 @@
           <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 8.500v-1a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v1a3.500 3.500 0 0 0 0 7v1a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-1a3.500 3.500 0 0 0 0-7z" fill="#FB7185"/><path d="M15.800 5.800v1.700M15.800 11.200v1.600M15.800 16.500v1.700"/><path d="M11.800 9.300H8.900l-.3 2.500c2-.7 3.500.1 3.500 1.600 0 1.600-2 2.200-3.700 1.200"/></svg> Bundling
         </button>
         <button onclick="switchTab('rekap')" id="nav-rekap" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-white/10 text-slate-200 hover:bg-white/20">
-          <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 3.500L3 6.200l1.600 5 2.400-.7v10h10v-10l2.400.7 1.600-5-5.500-2.700c-.6 1.700-1.900 2.600-3.500 2.600s-2.900-.9-3.500-2.600z" fill="#60A5FA"/><path d="M10.800 11.800l1.500-1v6.200"/></svg> Rekap Pemain & Blast WA
+          <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 3.500L3 6.200l1.600 5 2.400-.7v10h10v-10l2.400.7 1.600-5-5.500-2.700c-.6 1.700-1.900 2.600-3.500 2.600s-2.900-.9-3.500-2.600z" fill="#60A5FA"/><path d="M10.800 11.800l1.500-1v6.200"/></svg> Rekap Pemain & Tagih WA
         </button>
         <button onclick="switchTab('turnamen')" id="nav-turnamen" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-white/10 text-slate-200 hover:bg-white/20">
           <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.500H3.500c0 3.600 1.300 5.700 4.200 6M17 5.500h3.500c0 3.600-1.300 5.700-4.200 6"/><path d="M7 3.500h10v6.200a5 5 0 0 1-10 0z" fill="#FACC15"/><path d="M12 14.700v3M8 20.500c0-1.800 1.500-2.800 4-2.800s4 1 4 2.800z" fill="#FACC15"/><path d="M12 5.800l.9 1.700 1.800.3-1.300 1.300.3 1.900-1.700-.9-1.700.9.300-1.900-1.300-1.300 1.800-.3z" fill="#fff" stroke="none"/></svg> Cicilan Turnamen
@@ -257,6 +257,11 @@
                 <input type="number" id="param-batas-nunggak" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none" />
                 <span class="text-[10px] text-slate-400">Default: 2 sesi = Hold</span>
               </div>
+            </div>
+            <div class="mt-3">
+              <label for="param-wa-payment" class="block text-xs font-semibold text-slate-700 mb-1">Info transfer di pesan tagihan WA</label>
+              <textarea id="param-wa-payment" rows="2" placeholder="Contoh: BCA 1234567890 a.n. Bat Buddies" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none"></textarea>
+              <span class="text-[10px] text-slate-400">Muncul di setiap pesan tagihan. Boleh dikosongkan.</span>
             </div>
             <button onclick="saveSettings()" class="admin-only w-full mt-2 bg-[#1B365D] hover:bg-[#122540] text-white font-semibold text-xs py-2.5 px-4 rounded-xl transition shadow-sm">
               Simpan & Terapkan Parameter
@@ -461,6 +466,9 @@
             <span id="bulk-selected-summary" class="text-slate-200"></span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openWaBill('sessions')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition shadow-sm">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.200 5.200 0 0 0 1.100 2.700 11.800 11.800 0 0 0 4.500 4 5.200 5.200 0 0 0 3.100.6 2.700 2.700 0 0 0 1.700-1.200 2.100 2.100 0 0 0 .2-1.200c-.1-.1-.2-.2-.5-.3z"/></svg> Tagih di WA
+            </button>
             <button type="button" onclick="bulkMarkSessionsPaid()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0F766E] hover:bg-teal-500 text-white font-bold transition shadow-sm">
               ✅ Lunasi Semua Terpilih
             </button>
@@ -584,38 +592,6 @@
     <!-- TAB 4: REKAP PEMAIN & GENERATOR PENGUMUMAN WA                         -->
     <!-- ===================================================================== -->
     <section id="view-rekap" class="view-section hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3 gap-2">
-              <h2 class="text-base font-bold text-[#1B365D] flex items-center gap-2">
-                <span>📢</span> Template 1: Pengumuman SOP Keuangan Resmi
-              </h2>
-              <button onclick="copyWAText('wa-template-sop')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0F766E] hover:bg-teal-800 text-white transition shadow-sm whitespace-nowrap">
-                📋 Copy Teks WA
-              </button>
-            </div>
-            <p class="text-xs text-slate-500 mb-3">Siap disebar ke grup WA utama Bat Buddies (Fujin, Raijin, Kaijin, Suijin).</p>
-            <textarea id="wa-template-sop" rows="10" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 font-mono leading-relaxed focus:outline-none"></textarea>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3 gap-2">
-              <h2 class="text-base font-bold text-rose-700 flex items-center gap-2">
-                <span>🔔</span> Template 2: Rekap Penagihan H+2/H+3 & Hold Slot
-              </h2>
-              <button onclick="copyWAText('wa-template-billing')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1B365D] hover:bg-[#122540] text-white transition shadow-sm whitespace-nowrap">
-                📋 Copy Tagihan WA
-              </button>
-            </div>
-            <p class="text-xs text-slate-500 mb-3">Otomatis menarik daftar nama pemain yang belum lunas latihan & status Hold Reclub saat ini.</p>
-            <textarea id="wa-template-billing" rows="10" readonly class="w-full rounded-xl border border-rose-200 bg-rose-50/40 p-3 text-xs text-slate-800 font-mono leading-relaxed focus:outline-none"></textarea>
-          </div>
-        </div>
-      </div>
-
       <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
@@ -653,6 +629,7 @@
                 <th class="py-3.5 px-4 text-right">Total Tunggakan</th>
                 <th class="py-3.5 px-4 text-center">Sisa Bundling</th>
                 <th class="py-3.5 px-4">Status Akses Reclub</th>
+                <th class="admin-only py-3.5 px-4 text-center">Tagih</th>
               </tr>
             </thead>
             <tbody id="rekap-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -846,6 +823,25 @@
   </div>
 
   <!-- Modal 1: Add / Edit Regular Session -->
+  <div id="modal-wa-bill" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="wa-bill-title" class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="wa-bill-title" class="text-base font-bold text-[#1B365D]">Tagih di WhatsApp</h3>
+          <p id="wa-bill-info" class="mt-1 text-xs leading-relaxed text-slate-600"></p>
+        </div>
+        <button type="button" onclick="closeModal('modal-wa-bill')" aria-label="Tutup" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+      <label for="wa-bill-text" class="block mt-4 mb-1 text-xs font-semibold text-slate-700">Pesan (boleh diedit dulu)</label>
+      <textarea id="wa-bill-text" rows="14" class="w-full rounded-xl border border-slate-300 p-3 text-xs leading-relaxed text-slate-800 font-mono focus:ring-2 focus:ring-[#0F766E] focus:outline-none"></textarea>
+      <p class="mt-2 text-[11px] text-slate-500">WhatsApp akan terbuka dengan pesan ini. Pilih kontak pemainnya, lalu kirim.</p>
+      <div class="flex flex-wrap justify-end gap-2 pt-3">
+        <button type="button" onclick="copyWaBill()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Salin teks</button>
+        <button type="button" onclick="sendWaBill()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.200 5.200 0 0 0 1.100 2.700 11.800 11.800 0 0 0 4.500 4 5.200 5.200 0 0 0 3.100.6 2.700 2.700 0 0 0 1.700-1.200 2.100 2.100 0 0 0 .2-1.200c-.1-.1-.2-.2-.5-.3z"/></svg>Buka WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-reschedule" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
     <div role="dialog" aria-modal="true" aria-labelledby="resch-title" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
       <h3 id="resch-title" class="text-base font-bold text-[#1B365D]">Reschedule latihan</h3>
@@ -2191,6 +2187,8 @@
         lockExistingSessionTarifs();
       }
       state.settings = {
+        ...state.settings,
+        waPaymentInfo: document.getElementById('param-wa-payment').value.trim(),
         tarifReguler: tarif,
         tarifPrivateBatting: tarifPB,
         sewaGlove: sewaGlove,
@@ -2256,9 +2254,10 @@
       document.getElementById('param-harga-bundling').value = formatMoney(state.settings.hargaBundling);
       document.getElementById('param-masa-bundling').value = state.settings.masaBundlingHari;
       document.getElementById('param-batas-nunggak').value = state.settings.batasNunggakSesi;
+      document.getElementById('param-wa-payment').value = state.settings.waPaymentInfo || '';
 
       const canEdit = isEditAllowed();
-      ['param-tarif-reguler', 'param-tarif-private-batting', 'param-sewa-glove', 'param-harga-bundling', 'param-masa-bundling', 'param-batas-nunggak'].forEach(id => {
+      ['param-tarif-reguler', 'param-tarif-private-batting', 'param-sewa-glove', 'param-harga-bundling', 'param-masa-bundling', 'param-batas-nunggak', 'param-wa-payment'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.disabled = !canEdit;
       });
@@ -3737,6 +3736,7 @@
       });
 
       const tbody = document.getElementById('rekap-table-body');
+      const debtKeys = canEdit ? getPlayersWithDebt() : new Set();
       tbody.innerHTML = filtered.length ? filtered.map(p => {
         const badge = p.accessStatus === 'AMAN'
           ? 'bg-emerald-100 text-emerald-800'
@@ -3761,86 +3761,128 @@
             <td class="py-3 px-4 text-right font-bold ${p.totalArrears > 0 ? 'text-rose-600' : 'text-slate-600'} whitespace-nowrap">${formatIDR(p.totalArrears)}</td>
             <td class="py-3 px-4 text-center font-bold text-[#0F766E]">${p.bundlingRemaining}x</td>
             <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[11px] ${badge}">${p.accessStatus}</span></td>
+            ${canEdit ? `<td class="py-3 px-4 text-center whitespace-nowrap">${debtKeys.has(nameKey(p.name))
+              ? `<button type="button" data-key="${esc(nameKey(p.name))}" onclick="openWaBill('player', this.dataset.key)" title="Tagihan latihan dan turnamen semua tahun" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.200 5.200 0 0 0 1.100 2.700 11.800 11.800 0 0 0 4.500 4 5.200 5.200 0 0 0 3.100.6 2.700 2.700 0 0 0 1.700-1.200 2.100 2.100 0 0 0 .2-1.200c-.1-.1-.2-.2-.5-.3z"/></svg> Tagih</button>`
+              : '<span class="text-slate-400">-</span>'}</td>` : ''}
           </tr>
         `;
-      }).join('') : `<tr><td colspan="8" class="py-8 text-center text-slate-400 italic">Tidak ada pemain yang cocok dengan filter.</td></tr>`;
-
-      const tarifTxt = formatIDR(state.settings.tarifReguler);
-      const privateBattingTxt = formatIDR(state.settings.tarifPrivateBatting);
-      const sewaGloveTxt = formatIDR(state.settings.sewaGlove);
-      const bundlingTxt = formatIDR(state.settings.hargaBundling);
-
-      document.getElementById('wa-template-sop').value =
-`*[SOP KEUANGAN LATIHAN & TURNAMEN — BAT BUDDIES]* ⚾
-
-Halo teman-teman Bat Buddies! Demi kelancaran operasional lapangan & administrasi klub, berikut aturan pembayaran yang berlaku:
-
-*1. LATIHAN REGULER (${tarifTxt} / sesi), PRIVATE BATTING (${privateBattingTxt} / sesi) & SEWA GLOVE (${sewaGloveTxt} / sesi)*
-- Pelunasan maksimal *H+1* setelah sesi latihan selesai.
-- *H+2:* Reminder di grup WA.
-- *H+3:* Japri admin & slot latihan berikutnya otomatis *Hold/Waitlist*.
-- *Tunggakan ≥ ${state.settings.batasNunggakSesi}x sesi:* Otomatis di-*remove* dari slot Reclub & belum bisa mendaftar turnamen atas nama klub sebelum lunas.
-
-*2. PAKET BUNDLING 5X LATIHAN (${bundlingTxt})*
-- Dibayar lunas di muka. Kuota (5 sesi) otomatis terpotong setiap kali terdaftar hadir di Reclub (berlaku ${Number(state.settings.masaBundlingHari) >= 9999 ? 'tanpa batas waktu' : state.settings.masaBundlingHari + ' hari'}).
-- *Cancel Late (batal melewati batas waktu):* Kuota tetap terpotong 1x kecuali ada pemain pengganti.
-
-*3. CICILAN TURNAMEN (CDJ, AHJIST, SSL, PARTHA)*
-- Wajib DP untuk kunci roster. DP & cicilan yang sudah masuk bersifat *Non-Refundable* jika batal ikut (kecuali mencari pengganti).
-- Wajib *Lunas maksimal H-7* sebelum turnamen (syarat ambil jersey & masuk line-up).
-
-Terima kasih kerja samanya! 🙏`;
-
-      const holdPlayers = recaps.filter(p => p.accessStatus === 'HOLD / REMOVE SLOT');
-      const remPlayers = recaps.filter(p => p.accessStatus === 'REMINDER H+2/H+3');
-      const yrCaption = state.selectedYear !== 'ALL' ? ` (Tahun ${state.selectedYear})` : '';
-
-      let billingMsg = `*[REMINDER PEMBAYARAN LATIHAN BAT BUDDIES${yrCaption}]* 🔔\nPer tanggal: ${formatDisplayDate(state.simDate)}\n\n`;
-      if (holdPlayers.length) {
-        billingMsg += `🚨 *STATUS HOLD / REMOVE SLOT RECLUB (Nunggak ≥ ${state.settings.batasNunggakSesi}x):*\n`;
-        holdPlayers.forEach((p, i) => {
-          billingMsg += `${i + 1}. ${p.name} — ${p.unpaidSessions} sesi (${formatIDR(p.totalArrears)})\n`;
-        });
-        billingMsg += `\n`;
-      }
-      if (remPlayers.length) {
-        billingMsg += `⚠️ *REMINDER H+2/H+3 (1 Sesi Belum Lunas):*\n`;
-        remPlayers.forEach((p, i) => {
-          billingMsg += `${i + 1}. ${p.name} — ${formatIDR(p.totalArrears)}\n`;
-        });
-        billingMsg += `\n`;
-      }
-      if (!holdPlayers.length && !remPlayers.length) {
-        billingMsg += `✅ Semua pembayaran sesi latihan reguler sudah LUNAS! Terima kasih teman-teman.\n`;
-      } else {
-        billingMsg += `Mohon segera melakukan transfer & kirim bukti bayar ke Admin Finance agar slot Reclub tetap aman. Terima kasih! 🙏`;
-      }
-
-      document.getElementById('wa-template-billing').value = billingMsg;
+      }).join('') : `<tr><td colspan="${canEdit ? 9 : 8}" class="py-8 text-center text-slate-400 italic">Tidak ada pemain yang cocok dengan filter.</td></tr>`;
     }
 
-    function copyWAText(elementId) {
-      const textarea = document.getElementById(elementId);
-      if (!textarea) return;
-      const text = textarea.value;
-      const fallback = () => {
-        textarea.select();
-        textarea.setSelectionRange(0, 99999);
-        try {
-          document.execCommand('copy');
-          showToast('Teks pengumuman WA berhasil disalin ke clipboard!');
-        } catch (e) {
-          showToast('Gagal menyalin teks, silakan salin manual.', 'error');
-        }
-      };
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(
-          () => showToast('Teks pengumuman WA berhasil disalin ke clipboard!'),
-          fallback
-        );
-      } else {
-        fallback();
+    /* =========================================================================
+       TAGIHAN WA PER PEMAIN
+       ========================================================================= */
+    function sessionLabel(s) {
+      const cat = s.category || 'Intermediate';
+      if (!s.opponent) return cat;
+      return (/sparring/i.test(cat) ? 'Sparring' : cat) + ' vs ' + s.opponent;
+    }
+
+    function getUnpaidSessionsOf(key) {
+      return state.sessions
+        .filter(s => nameKey(s.playerName) === key)
+        .map(s => ({ s, m: computeSessionMetrics(s) }))
+        .filter(x => x.m.payStatus === 'Belom Bayar' && x.m.billAmount - x.m.paidAmount > 0);
+    }
+
+    function getOwedTournamentsOf(key) {
+      return state.tournamentEntries
+        .filter(e => nameKey(e.playerName) === key)
+        .map(e => ({ e, m: computeTournamentRowMetrics(e) }))
+        .filter(x => !x.m.isAlreadySettled && x.m.remaining > 0);
+    }
+
+    // Nama pemain yang masih punya tagihan latihan atau turnamen (semua tahun)
+    function getPlayersWithDebt() {
+      const keys = new Set();
+      state.sessions.forEach(s => {
+        const m = computeSessionMetrics(s);
+        if (m.payStatus === 'Belom Bayar' && m.billAmount - m.paidAmount > 0) keys.add(nameKey(s.playerName));
+      });
+      state.tournamentEntries.forEach(e => {
+        const m = computeTournamentRowMetrics(e);
+        if (!m.isAlreadySettled && m.remaining > 0) keys.add(nameKey(e.playerName));
+      });
+      return keys;
+    }
+
+    function buildWaBillText(names, sessions, tournaments) {
+      const lines = [`Halo ${names.join(' / ')} 👋`, '', `Berikut rincian tagihan Bat Buddies per ${formatDisplayDate(state.simDate)}:`];
+      let total = 0;
+      if (sessions.length) {
+        let sub = 0;
+        lines.push('', `*Latihan* (${sessions.length} sesi)`);
+        [...sessions].sort((a, b) => a.s.date.localeCompare(b.s.date)).forEach(({ s, m }) => {
+          const owe = m.billAmount - m.paidAmount;
+          sub += owe;
+          const glove = s.sewaGlove ? ' + sewa glove' : '';
+          lines.push(m.paidAmount > 0
+            ? `• ${formatDisplayDate(s.date)}, ${sessionLabel(s)}${glove}: kurang ${formatIDR(owe)} (sudah bayar ${formatIDR(m.paidAmount)} dari ${formatIDR(m.billAmount)})`
+            : `• ${formatDisplayDate(s.date)}, ${sessionLabel(s)}${glove}: ${formatIDR(owe)}`);
+        });
+        lines.push(`Subtotal latihan: ${formatIDR(sub)}`);
+        total += sub;
       }
+      if (tournaments.length) {
+        let sub = 0;
+        lines.push('', '*Cicilan turnamen*');
+        [...tournaments].sort((a, b) => String(a.e.h7Date).localeCompare(String(b.e.h7Date))).forEach(({ e, m }) => {
+          sub += m.remaining;
+          lines.push(`• ${e.tournament}: sisa ${formatIDR(m.remaining)} (sudah bayar ${formatIDR(m.totalPaid)} dari ${formatIDR(e.totalFee)}), tenggat ${formatDisplayDate(e.h7Date)}`);
+        });
+        lines.push(`Subtotal turnamen: ${formatIDR(sub)}`);
+        total += sub;
+      }
+      if (sessions.length && tournaments.length) lines.push('', `*Total: ${formatIDR(total)}*`);
+      const pay = (state.settings.waPaymentInfo || '').trim();
+      if (pay) lines.push('', 'Pembayaran ke:', pay);
+      lines.push('', 'Kalau sudah transfer, kirim bukti bayarnya ke admin ya. Kalau ada yang nggak sesuai, kabari aja. Terima kasih! 🙏');
+      return { text: lines.join('\n'), total };
+    }
+
+    // kind: 'player' (latihan + turnamen), 'sessions' (sesi terpilih), 'tourEntry' (1 baris turnamen), 'tourPlayer' (semua turnamen 1 pemain)
+    function openWaBill(kind, arg) {
+      if (!guardAdminAction()) return;
+      let sessions = [], tournaments = [];
+      if (kind === 'player') {
+        sessions = getUnpaidSessionsOf(arg);
+        tournaments = getOwedTournamentsOf(arg);
+      } else if (kind === 'tourPlayer') {
+        tournaments = getOwedTournamentsOf(arg);
+      } else if (kind === 'tourEntry') {
+        const e = state.tournamentEntries.find(x => x.id === arg);
+        if (e) tournaments = [{ e, m: computeTournamentRowMetrics(e) }].filter(x => !x.m.isAlreadySettled && x.m.remaining > 0);
+      } else if (kind === 'sessions') {
+        sessions = state.sessions.filter(s => selectedSessionIds.has(s.id))
+          .map(s => ({ s, m: computeSessionMetrics(s) }))
+          .filter(x => x.m.payStatus === 'Belom Bayar' && x.m.billAmount - x.m.paidAmount > 0);
+      }
+      if (!sessions.length && !tournaments.length) {
+        showToast('Tidak ada tagihan yang belum lunas untuk ditagih.', 'warning');
+        return;
+      }
+      const names = [...new Map([...sessions.map(x => x.s.playerName), ...tournaments.map(x => x.e.playerName)]
+        .map(n => [nameKey(n), n.trim()])).values()];
+      const allNames = [...new Set([...sessions.map(x => x.s.playerName.trim()), ...tournaments.map(x => x.e.playerName.trim())])];
+      const { text, total } = buildWaBillText(names, sessions, tournaments);
+      document.getElementById('wa-bill-text').value = text;
+      document.getElementById('wa-bill-info').innerHTML =
+        `${esc(allNames.join(', '))}: ${sessions.length ? sessions.length + ' sesi latihan' : ''}${sessions.length && tournaments.length ? ' dan ' : ''}${tournaments.length ? tournaments.length + ' turnamen' : ''}, total ${formatIDR(total)}.` +
+        (names.length > 1 ? ` <strong class="text-amber-700">Pesan ini berisi tagihan ${names.length} orang berbeda.</strong>` : '');
+      openModal('modal-wa-bill');
+    }
+
+    function sendWaBill() {
+      const text = document.getElementById('wa-bill-text').value;
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    }
+
+    function copyWaBill() {
+      const ta = document.getElementById('wa-bill-text');
+      const done = () => showToast('Pesan tagihan disalin.');
+      const fallback = () => { ta.select(); try { document.execCommand('copy'); done(); } catch (e) { showToast('Gagal menyalin, salin manual ya.', 'error'); } };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(ta.value).then(done, fallback);
+      else fallback();
     }
 
     /* =========================================================================
@@ -4229,7 +4271,10 @@ Terima kasih kerja samanya! 🙏`;
           <div>
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <p class="text-sm font-bold text-slate-900">${esc(p.name)} <span class="text-xs font-semibold text-slate-500">nunggak di ${p.rows.length} dari ${p.joined} turnamen</span></p>
-              <p class="text-sm font-extrabold text-rose-600">Total ${formatIDR(p.total)}</p>
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-extrabold text-rose-600">Total ${formatIDR(p.total)}</p>
+                ${canEdit ? `<button type="button" data-key="${esc(nameKey(p.name))}" onclick="openWaBill('tourPlayer', this.dataset.key)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.200 5.200 0 0 0 1.100 2.700 11.800 11.800 0 0 0 4.500 4 5.200 5.200 0 0 0 3.100.6 2.700 2.700 0 0 0 1.700-1.200 2.100 2.100 0 0 0 .2-1.200c-.1-.1-.2-.2-.5-.3z"/></svg> Tagih di WA</button>` : ''}
+              </div>
             </div>
             <ul class="mt-1.5 divide-y divide-slate-100 border-y border-slate-100 text-xs">${p.rows.sort((a, b) => String(a.e.h7Date).localeCompare(String(b.e.h7Date))).map(({ e, m }) => `
               <li class="py-2 flex flex-wrap items-center justify-between gap-2">
@@ -4429,6 +4474,7 @@ Terima kasih kerja samanya! 🙏`;
                 <button onclick="openInstallmentModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-[#1B365D] hover:bg-[#122540] text-white text-[11px] font-bold transition">
                   Bayar / Edit
                 </button>
+                ${!m.isAlreadySettled && m.remaining > 0 ? `<button type="button" data-id="${esc(e.id)}" onclick="openWaBill('tourEntry', this.dataset.id)" title="Tagih cicilan ini di WA" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.200 5.200 0 0 0 1.100 2.700 11.800 11.800 0 0 0 4.500 4 5.200 5.200 0 0 0 3.100.6 2.700 2.700 0 0 0 1.700-1.200 2.100 2.100 0 0 0 .2-1.200c-.1-.1-.2-.2-.5-.3z"/></svg> WA</button>` : ''}
                 <button onclick="deleteTournamentEntry('${e.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus">🗑️</button>
               </div>
             </td>` : ''}
