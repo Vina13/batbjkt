@@ -637,11 +637,6 @@
               class="w-full sm:w-56 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-[#0F766E] focus:outline-none" />
             <select id="filter-rekap-team" onchange="renderRekapTable()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 bg-white">
               <option value="ALL">Semua Tim</option>
-              <option value="Fujin">Fujin</option>
-              <option value="Raijin">Raijin</option>
-              <option value="Kaijin">Kaijin</option>
-              <option value="Suijin">Suijin</option>
-              <option value="Non Batb">Non Batb</option>
               <option value="-">Belum ada tim</option>
             </select>
             <select id="filter-rekap-access" onchange="renderRekapTable()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 bg-white">
@@ -650,6 +645,7 @@
               <option value="REMINDER H+2/H+3">REMINDER H+2/H+3</option>
               <option value="AMAN">AMAN</option>
             </select>
+            <button type="button" onclick="openDivisionModal()" class="admin-only px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-[#1B365D] transition">Kelola Divisi</button>
           </div>
         </div>
 
@@ -683,6 +679,9 @@
         <div class="admin-only flex flex-wrap items-center gap-2">
           <button onclick="openNewTournamentModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-[#1B365D] transition">
             + Tambah Turnamen Baru
+          </button>
+          <button id="btn-rename-tourn" onclick="openRenameTournamentModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-[#1B365D] transition disabled:opacity-50 disabled:cursor-not-allowed">
+            ✏️ Ubah Nama Turnamen
           </button>
           <button onclick="openAddTournamentPlayerModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#0F766E] hover:bg-teal-800 text-white transition shadow-sm">
             + Tambah Pemain ke Turnamen
@@ -1029,13 +1028,7 @@
         <div class="grid grid-cols-3 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Tim Divisi</label>
-            <select id="inst-team" class="w-full rounded-xl border border-slate-300 px-3 py-2">
-              <option value="Fujin">Fujin</option>
-              <option value="Raijin">Raijin</option>
-              <option value="Kaijin">Kaijin</option>
-              <option value="Suijin">Suijin</option>
-              <option value="Non Batb">Non Batb</option>
-            </select>
+            <select id="inst-team" class="w-full rounded-xl border border-slate-300 px-3 py-2"></select>
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Kategori</label>
@@ -1125,14 +1118,11 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Tim Divisi</label>
-            <select id="new-tp-team" class="w-full rounded-xl border border-slate-300 px-3 py-2">
-              <option value="Fujin">Fujin</option>
-              <option value="Raijin">Raijin</option>
-              <option value="Kaijin">Kaijin</option>
-              <option value="Suijin">Suijin</option>
-              <option value="Non Batb">Non Batb</option>
-            </select>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label for="new-tp-team" class="font-semibold text-slate-700">Tim Divisi</label>
+              <button type="button" onclick="openDivisionModal()" class="font-semibold text-[#0F766E] hover:underline">Kelola divisi</button>
+            </div>
+            <select id="new-tp-team" class="w-full rounded-xl border border-slate-300 px-3 py-2"></select>
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Kategori</label>
@@ -1219,6 +1209,44 @@
   </div>
 
   <!-- Firebase SDKs (Compat v10 for GitHub Pages static hosting) -->
+  <!-- Modal: Ubah Nama Turnamen -->
+  <div id="modal-rename-tourn" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-[#1B365D]">Ubah Nama Turnamen</h3>
+        <button type="button" onclick="closeModal('modal-rename-tourn')" aria-label="Tutup" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+      <form onsubmit="submitRenameTournament(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="rename-tourn-old" />
+        <div>
+          <label for="rename-tourn-name" class="block font-semibold text-slate-700 mb-1">Nama Turnamen *</label>
+          <input type="text" id="rename-tourn-name" required autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+        <p id="rename-tourn-info" class="text-[11px] text-slate-500"></p>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeModal('modal-rename-tourn')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#1B365D] text-white font-bold">Simpan Nama</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Kelola Divisi (harus setelah modal lain supaya tampil di atasnya) -->
+  <div id="modal-divisions" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-[#1B365D]">Kelola Divisi</h3>
+        <button type="button" onclick="closeModal('modal-divisions')" aria-label="Tutup" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+      <div id="division-list" class="divide-y divide-slate-100 text-xs"></div>
+      <form onsubmit="addDivision(event)" class="flex gap-2 pt-4 text-xs">
+        <input type="text" id="new-division-name" aria-label="Nama divisi baru" required autocomplete="off" placeholder="Nama divisi baru" class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F766E] text-white font-bold whitespace-nowrap">+ Tambah</button>
+      </form>
+      <p class="text-[11px] text-slate-500 pt-3">Ganti nama divisi ikut mengubah data pemain dan semua turnamen, termasuk tahun sebelumnya. Divisi yang masih dipakai tidak bisa dihapus.</p>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1257,7 +1285,8 @@
     const SPARRING_CAT = 'Sparring / Game';
     const PRIVATE_BATTING_CAT = 'Private Batting';
     const H7_WARNING_DAYS = 14;
-    const TEAM_DIVISIONS = ['Fujin', 'Raijin', 'Kaijin', 'Suijin', 'Non Batb'];
+    const NON_BATB = 'Non Batb';
+    const DEFAULT_TEAM_DIVISIONS = ['Fujin', 'Raijin', 'Kaijin', 'Suijin', NON_BATB];
     const DEFAULT_TOURNAMENT_FEE = 525000;
 
     const PLAYER_TEAMS = {
@@ -1303,6 +1332,7 @@
           batasNunggakSesi: 2
         },
         playerTeams: { ...PLAYER_TEAMS },
+        teamDivisions: [...DEFAULT_TEAM_DIVISIONS],
         sessionCategories: [...DEFAULT_SESSION_CATEGORIES],
         activeTournament: 'CDJ 2026',
         tournaments: [
@@ -1347,6 +1377,7 @@
         selectedYear: 'ALL',
         settings: { tarifReguler: 75000, tarifPrivateBatting: 105000, sewaGlove: 20000, hargaBundling: BUNDLING_PRICE, masaBundlingHari: 60, batasNunggakSesi: 2 },
         playerTeams: {},
+        teamDivisions: [...DEFAULT_TEAM_DIVISIONS],
         sessionCategories: [...DEFAULT_SESSION_CATEGORIES],
         activeTournament: '',
         tournaments: [],
@@ -1643,6 +1674,10 @@
       s.playerTeams = parsed.playerTeams ? parsed.playerTeams : (parsed.sessions && !('playerTeams' in parsed) ? { ...PLAYER_TEAMS } : {});
       s.sessionCategories = (parsed.sessionCategories && parsed.sessionCategories.length) ? parsed.sessionCategories : [...DEFAULT_SESSION_CATEGORIES];
       ['sessions', 'bundlingPackages', 'tournamentEntries', 'tournaments'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+      // Divisi yang dipakai di data tapi tidak ada di daftar ikut dimasukkan, supaya tidak hilang dari pilihan
+      const savedDivisions = Array.isArray(parsed.teamDivisions) && parsed.teamDivisions.length ? parsed.teamDivisions : DEFAULT_TEAM_DIVISIONS;
+      s.teamDivisions = [...new Set([...savedDivisions, NON_BATB, ...Object.values(s.playerTeams), ...s.tournamentEntries.map(e => e.team)])]
+        .filter(t => t && t !== '-');
       s.sessions = s.sessions.map(sess => ({ ...sess, method: normalizeMethodLabel(sess.method) }));
       s.bundlingPackages = s.bundlingPackages.map(pkg => ({
         ...pkg,
@@ -3840,6 +3875,140 @@
     /* =========================================================================
        RENDERING & ACTIONS: REKAP PEMAIN & TAGIH WA
        ========================================================================= */
+    /* =========================================================================
+       KELOLA DIVISI
+       ========================================================================= */
+    let editingDivision = null;
+
+    function populateDivisionDropdowns() {
+      const opts = state.teamDivisions.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+      const fill = (id, html, allowed, fallback) => {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = html;
+        sel.value = allowed.includes(prev) ? prev : fallback;
+      };
+      const instEntry = state.tournamentEntries.find(e => e.id === document.getElementById('inst-player-id').value);
+      fill('new-tp-team', opts, state.teamDivisions, state.teamDivisions[0]);
+      fill('inst-team', opts, state.teamDivisions, instEntry ? instEntry.team : NON_BATB);
+      fill('filter-rekap-team', `<option value="ALL">Semua Tim</option>${opts}<option value="-">Belum ada tim</option>`, ['ALL', '-', ...state.teamDivisions], 'ALL');
+    }
+
+    function getDivisionUsage(name) {
+      return {
+        players: Object.values(state.playerTeams).filter(t => t === name).length,
+        entries: state.tournamentEntries.filter(e => e.team === name).length
+      };
+    }
+
+    // Mengembalikan pesan error, atau '' kalau nama boleh dipakai
+    function validateDivisionName(name, currentName) {
+      if (!name) return 'Nama divisi belum diisi.';
+      if (name === '-' || name.toUpperCase() === 'ALL') return 'Nama itu tidak bisa dipakai.';
+      if (state.teamDivisions.some(t => t !== currentName && nameKey(t) === nameKey(name))) return `Divisi "${name}" sudah ada.`;
+      return '';
+    }
+
+    function openDivisionModal() {
+      if (!guardAdminAction()) return;
+      editingDivision = null;
+      document.getElementById('new-division-name').value = '';
+      renderDivisionList();
+      openModal('modal-divisions');
+    }
+
+    function renderDivisionList() {
+      const typing = document.getElementById('edit-division-name');
+      const draft = typing ? typing.value : null;
+      if (editingDivision && !state.teamDivisions.includes(editingDivision)) editingDivision = null;
+      document.getElementById('division-list').innerHTML = state.teamDivisions.map(t => {
+        if (t === editingDivision) {
+          return `
+            <div class="flex items-center gap-2 py-2.5">
+              <input type="text" id="edit-division-name" aria-label="Nama baru untuk ${esc(t)}" value="${esc(draft !== null ? draft : t)}" autocomplete="off"
+                onkeydown="if (event.key === 'Enter') saveDivisionName(); else if (event.key === 'Escape') editDivision(null);"
+                class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2" />
+              <button type="button" onclick="saveDivisionName()" class="px-3 py-2 rounded-lg bg-[#1B365D] text-white font-bold">Simpan</button>
+              <button type="button" onclick="editDivision(null)" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-semibold">Batal</button>
+            </div>`;
+        }
+        const u = getDivisionUsage(t);
+        const actions = t === NON_BATB
+          ? '<span class="text-slate-500">Bawaan</span>'
+          : `<button type="button" data-name="${esc(t)}" onclick="editDivision(this.dataset.name)" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1B365D] font-bold">Ubah</button>
+             <button type="button" data-name="${esc(t)}" onclick="deleteDivision(this.dataset.name)" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Hapus</button>`;
+        return `
+          <div class="flex items-center justify-between gap-3 py-2.5">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900 break-words">${esc(t)}</p>
+              <p class="text-[11px] text-slate-500">${u.players} pemain, ${u.entries} data turnamen</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">${actions}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function editDivision(name) {
+      editingDivision = null;
+      renderDivisionList(); // buang ketikan sebelumnya
+      if (!name) return;
+      editingDivision = name;
+      renderDivisionList();
+      document.getElementById('edit-division-name').select();
+    }
+
+    function saveDivisionName() {
+      if (!guardAdminAction()) return;
+      const oldName = editingDivision;
+      const idx = state.teamDivisions.indexOf(oldName);
+      if (idx < 0) return;
+      const name = document.getElementById('edit-division-name').value.trim();
+      const err = validateDivisionName(name, oldName);
+      if (err) { showToast(err, 'error'); return; }
+      if (name === oldName) { editDivision(null); return; }
+
+      const pickers = ['new-tp-team', 'inst-team', 'filter-rekap-team'].map(id => document.getElementById(id)).filter(el => el.value === oldName);
+      state.teamDivisions[idx] = name;
+      Object.keys(state.playerTeams).forEach(p => { if (state.playerTeams[p] === oldName) state.playerTeams[p] = name; });
+      state.tournamentEntries.forEach(e => { if (e.team === oldName) e.team = name; });
+      editingDivision = null;
+      populateDivisionDropdowns();
+      pickers.forEach(el => { el.value = name; });
+      saveState();
+      showToast(`Divisi "${oldName}" diganti jadi "${name}".`);
+    }
+
+    function addDivision(e) {
+      e.preventDefault();
+      if (!guardAdminAction()) return;
+      const input = document.getElementById('new-division-name');
+      const name = input.value.trim();
+      const err = validateDivisionName(name, null);
+      if (err) { showToast(err, 'error'); return; }
+      const nonBatbIdx = state.teamDivisions.indexOf(NON_BATB);
+      state.teamDivisions.splice(nonBatbIdx < 0 ? state.teamDivisions.length : nonBatbIdx, 0, name);
+      input.value = '';
+      saveState();
+      if (!document.getElementById('modal-add-tourn-player').classList.contains('hidden')) {
+        document.getElementById('new-tp-team').value = name;
+      }
+      showToast(`Divisi "${name}" ditambahkan.`);
+    }
+
+    function deleteDivision(name) {
+      if (!guardAdminAction()) return;
+      if (name === NON_BATB || !state.teamDivisions.includes(name)) return;
+      const u = getDivisionUsage(name);
+      if (u.players || u.entries) {
+        showToast(`Divisi "${name}" masih dipakai ${u.players} pemain dan ${u.entries} data turnamen. Pindahkan dulu ke divisi lain.`, 'warning');
+        return;
+      }
+      if (!confirm(`Hapus divisi "${name}"?`)) return;
+      state.teamDivisions = state.teamDivisions.filter(t => t !== name);
+      saveState();
+      showToast(`Divisi "${name}" dihapus.`);
+    }
+
     function setPlayerTeam(name, team) {
       if (!guardAdminAction()) return;
       state.playerTeams[name] = team;
@@ -3870,7 +4039,7 @@
             ? 'bg-amber-100 text-amber-800'
             : 'bg-rose-100 text-rose-800 font-extrabold';
 
-        const teamOpts = TEAM_DIVISIONS.map(t => `<option value="${t}" ${p.team === t ? 'selected' : ''}>${t}</option>`).join('');
+        const teamOpts = state.teamDivisions.map(t => `<option value="${esc(t)}" ${p.team === t ? 'selected' : ''}>${esc(t)}</option>`).join('');
         const teamCell = canEdit
           ? `<select data-name="${esc(p.name)}" onchange="setPlayerTeam(this.dataset.name, this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-[11px] text-slate-700 bg-white">
                <option value="" ${p.team === '-' ? 'selected' : ''}>Pilih tim…</option>${teamOpts}
@@ -4077,6 +4246,45 @@
       showToast(`Turnamen "${name}" berhasil dibuat!`);
     }
 
+    function openRenameTournamentModal() {
+      if (!guardAdminAction()) return;
+      const name = state.activeTournament;
+      if (!name) return;
+      const count = state.tournamentEntries.filter(e => e.tournament === name).length;
+      document.getElementById('rename-tourn-old').value = name;
+      document.getElementById('rename-tourn-name').value = name;
+      document.getElementById('rename-tourn-info').textContent = `${count} pemain dan data pembayarannya ikut pindah ke nama baru. Tahun di nama (misal 2027) menentukan turnamen ini masuk tahun berapa.`;
+      openModal('modal-rename-tourn');
+      document.getElementById('rename-tourn-name').select();
+    }
+
+    function submitRenameTournament(e) {
+      e.preventDefault();
+      if (!guardAdminAction()) return;
+      const oldName = document.getElementById('rename-tourn-old').value;
+      const name = document.getElementById('rename-tourn-name').value.trim();
+      if (!name) { showToast('Nama turnamen belum diisi.', 'error'); return; }
+      const tourn = state.tournaments.find(t => t.name === oldName);
+      if (!tourn) {
+        closeModal('modal-rename-tourn');
+        showToast('Turnamen ini sudah diubah admin lain. Cek lagi daftarnya.', 'error');
+        return;
+      }
+      if (name === oldName) { closeModal('modal-rename-tourn'); return; }
+      const isTaken = [...state.tournaments.map(t => t.name), ...state.tournamentEntries.map(x => x.tournament)]
+        .some(n => n !== oldName && nameKey(n) === nameKey(name));
+      if (isTaken) { showToast(`Turnamen "${name}" sudah ada.`, 'error'); return; }
+
+      tourn.name = name;
+      state.tournamentEntries.forEach(x => { if (x.tournament === oldName) x.tournament = name; });
+      state.activeTournament = name;
+      const yr = getTournamentYear(tourn);
+      if (state.selectedYear !== 'ALL' && yr && yr !== state.selectedYear) state.selectedYear = yr;
+      closeModal('modal-rename-tourn');
+      saveState();
+      showToast(`Nama turnamen diganti jadi "${name}".`);
+    }
+
     function openAddTournamentPlayerModal() {
       if (!guardAdminAction()) return;
       const visibleTourns = getVisibleTournaments();
@@ -4113,7 +4321,7 @@
 
     function autofillTournamentTeam() {
       const t = getTeamOf(document.getElementById('new-tp-name').value);
-      if (t && t !== '-' && TEAM_DIVISIONS.includes(t)) {
+      if (t && t !== '-' && state.teamDivisions.includes(t)) {
         document.getElementById('new-tp-team').value = t;
       }
     }
@@ -4320,7 +4528,7 @@
       instModalPrevSnapshot = null;
       document.getElementById('inst-player-id').value = entry.id;
       document.getElementById('installment-modal-subtitle').textContent = `${entry.playerName} (${entry.team}) — ${entry.tournament}`;
-      document.getElementById('inst-team').value = TEAM_DIVISIONS.includes(entry.team) ? entry.team : 'Non Batb';
+      document.getElementById('inst-team').value = state.teamDivisions.includes(entry.team) ? entry.team : NON_BATB;
       document.getElementById('inst-category').value = entry.category;
       document.getElementById('inst-override-status').value = entry.overrideStatus || 'AUTO';
       document.getElementById('inst-total-fee').value = formatMoney(entry.totalFee);
@@ -4437,6 +4645,8 @@
       } else if (!visibleTourns.length) {
         state.activeTournament = '';
       }
+
+      document.getElementById('btn-rename-tourn').disabled = !state.activeTournament;
 
       const tabsCont = document.getElementById('tournament-tabs-container');
       tabsCont.innerHTML = visibleTourns.length ? visibleTourns.map(t => {
@@ -4555,7 +4765,7 @@
               ? 'bg-amber-50 text-amber-800 border border-amber-200'
               : 'bg-slate-50 text-slate-600 border border-slate-200';
 
-        const teamBadge = e.team === 'Non Batb'
+        const teamBadge = e.team === NON_BATB
           ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-bold">Non Batb</span>`
           : `<span class="font-semibold text-slate-600">${esc(e.team)}</span>`;
 
@@ -4769,6 +4979,8 @@
       updateAuthUI();
       populateYearFilter();
       populateCategoryDropdowns();
+      populateDivisionDropdowns();
+      renderDivisionList();
       refreshPlayerSuggestions();
       renderDashboard();
       renderRegulerTable();
