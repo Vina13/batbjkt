@@ -651,6 +651,7 @@
               <option value="AMAN">AMAN</option>
             </select>
             <button type="button" onclick="openDivisionModal()" class="admin-only px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-[#1B365D] transition">Kelola Divisi</button>
+            <button type="button" onclick="openReceivableReport()" class="admin-only px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0F766E] hover:bg-teal-800 text-white transition">Laporan Piutang</button>
           </div>
         </div>
 
@@ -1059,7 +1060,7 @@
             <select id="inst-override-status" onchange="updateInstallmentModalSummary()" class="w-full rounded-xl border border-slate-300 px-3 py-2">
               <option value="AUTO">Otomatis (Berdasarkan Cicilan)</option>
               <option value="Gak Jadi Ikut">Gak Jadi Ikut (Non-Refundable)</option>
-              <option value="Case Khusus">Case Khusus</option>
+              <option value="Case Khusus">Case Khusus (sisa tetap ditagih)</option>
             </select>
           </div>
         </div>
@@ -1224,6 +1225,27 @@
   </div>
 
   <!-- Firebase SDKs (Compat v10 for GitHub Pages static hosting) -->
+  <!-- Modal: Laporan Piutang -->
+  <div id="modal-receivable" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-[#1B365D]">Laporan Piutang</h3>
+        <button type="button" onclick="closeModal('modal-receivable')" aria-label="Tutup" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+      <p id="receivable-info" class="text-slate-600 leading-relaxed"></p>
+      <div class="flex flex-wrap gap-x-5 gap-y-2 my-3 text-slate-700 font-semibold">
+        <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" id="receivable-hide" onchange="drawReceivableReport()" class="w-4 h-4" /> Sembunyikan nominal per orang</label>
+        <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" id="receivable-pay" onchange="drawReceivableReport()" class="w-4 h-4" /> Sertakan rekening / QR</label>
+      </div>
+      <canvas id="receivable-canvas" role="img" aria-label="Pratinjau laporan piutang" class="w-full h-auto border border-slate-200"></canvas>
+      <div class="flex flex-wrap justify-end gap-2 pt-4">
+        <button type="button" onclick="exportReceivableExcel()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Unduh Excel lengkap</button>
+        <button type="button" onclick="copyReceivableImage()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Salin gambar</button>
+        <button type="button" onclick="downloadReceivableImage()" class="px-4 py-2 rounded-xl bg-[#1B365D] text-white font-bold">Unduh gambar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Rekening Tujuan Transfer -->
   <div id="modal-payment" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
@@ -2277,17 +2299,18 @@
 
       let payStatus;
       if (e.overrideStatus === 'Gak Jadi Ikut') payStatus = 'Gak Jadi Ikut';
-      else if (e.overrideStatus === 'Case Khusus') payStatus = 'Case Khusus';
+      // Case Khusus hanya bebas tagihan kalau biayanya 0. Kalau ada biaya, sisanya tetap ditagih
+      else if (e.overrideStatus === 'Case Khusus') payStatus = fee > 0 && remaining === 0 ? 'Lunas' : 'Case Khusus';
       else if (e.category !== 'Reguler' && fee === 0) payStatus = 'Committee/Free';
       else if (remaining === 0) payStatus = 'Lunas';
       else if (totalPaid === 0) payStatus = 'Belom Bayar';
       else payStatus = 'Cicilan Berjalan';
 
-      const isAlreadySettled = (payStatus === 'Lunas' || payStatus === 'Committee/Free' || payStatus === 'Case Khusus' || payStatus === 'Gak Jadi Ikut');
+      const isAlreadySettled = (payStatus === 'Lunas' || payStatus === 'Committee/Free' || payStatus === 'Gak Jadi Ikut' || (payStatus === 'Case Khusus' && remaining === 0));
 
       let h7Alert;
       if (isGone) h7Alert = 'NON-REFUNDABLE';
-      else if (e.overrideStatus === 'Case Khusus') h7Alert = 'Case Khusus';
+      else if (e.overrideStatus === 'Case Khusus' && fee === 0) h7Alert = 'Case Khusus';
       else if (remaining === 0) h7Alert = 'AMAN / LUNAS';
       else if (state.simDate > e.h7Date) h7Alert = 'LEWAT TENGGAT H-7';
       else if (diffDays(state.simDate, e.h7Date) <= H7_WARNING_DAYS) h7Alert = 'MENDEKATI H-7';
@@ -4216,6 +4239,250 @@
     }
 
     /* =========================================================================
+       LAPORAN PIUTANG (gambar top 10 + Excel lengkap, semua tahun)
+       ========================================================================= */
+    const RECEIVABLE_KINDS = [
+      { key: 'turnamen', label: 'Turnamen', color: '#1B365D' },
+      { key: 'latihan', label: 'Latihan', color: '#14A08F' },
+      { key: 'bundling', label: 'Bundling', color: '#D9910A' }
+    ];
+    const RECEIVABLE_TOP = 10;
+    let receivableDrawId = 0;
+
+    // Semua tagihan yang belum lunas. Aturannya sama dengan tagihan WA, ditambah bundling yang belum lunas
+    function collectReceivables() {
+      const items = [];
+      state.sessions.forEach(s => {
+        const m = baseSessionMetrics(s);
+        const amount = m.billAmount - m.paidAmount;
+        if (m.payStatus === 'Belom Bayar' && amount > 0) {
+          items.push({ kind: 'latihan', name: s.playerName, desc: sessionLabel(s) + (s.sewaGlove ? ' + sewa glove' : ''), date: s.date, due: m.dueDate, bill: m.billAmount, paid: m.paidAmount, amount, overdue: m.overdue });
+        }
+      });
+      state.tournamentEntries.forEach(e => {
+        const m = computeTournamentRowMetrics(e);
+        if (m.isAlreadySettled || m.remaining <= 0) return;
+        items.push({ kind: 'turnamen', name: e.playerName, desc: e.tournament, date: '', due: e.h7Date, bill: Number(e.totalFee) || 0, paid: m.totalPaid, amount: m.remaining, overdue: state.simDate > e.h7Date });
+      });
+      getBundleAlloc().pkgs.forEach(p => {
+        const amount = p.price - p.paidAmount;
+        // Bundling wajib lunas di muka, jadi jatuh temponya tanggal beli
+        if (amount > 0) items.push({ kind: 'bundling', name: p.playerName, desc: 'Paket ' + p.id, date: p.buyDate, due: p.buyDate, bill: p.price, paid: p.paidAmount, amount, overdue: state.simDate > p.buyDate });
+      });
+
+      const byPlayer = new Map();
+      const totals = { all: 0, overdue: 0, turnamen: 0, latihan: 0, bundling: 0 };
+      items.forEach(it => {
+        const k = nameKey(it.name);
+        if (!byPlayer.has(k)) byPlayer.set(k, { name: String(it.name).trim(), team: getTeamOf(it.name), total: 0, overdue: 0, turnamen: 0, latihan: 0, bundling: 0, count: { turnamen: 0, latihan: 0, bundling: 0 } });
+        const p = byPlayer.get(k);
+        p.total += it.amount; p[it.kind] += it.amount; p.count[it.kind] += 1;
+        totals.all += it.amount; totals[it.kind] += it.amount;
+        if (it.overdue) { p.overdue += it.amount; totals.overdue += it.amount; }
+      });
+      const players = [...byPlayer.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+      return { items, players, totals };
+    }
+
+    function describeReceivable(p) {
+      return [
+        p.team !== '-' ? p.team : '',
+        p.count.latihan ? p.count.latihan + ' sesi latihan' : '',
+        p.count.turnamen ? p.count.turnamen + ' turnamen' : '',
+        p.count.bundling ? p.count.bundling + ' bundling' : ''
+      ].filter(Boolean).join(', ');
+    }
+
+    function openReceivableReport() {
+      if (!guardAdminAction()) return;
+      const r = collectReceivables();
+      if (!r.players.length) { showToast('Tidak ada piutang. Semua tagihan sudah lunas.'); return; }
+      document.getElementById('receivable-hide').checked = false;
+      document.getElementById('receivable-pay').checked = false;
+      document.getElementById('receivable-info').textContent =
+        `Menghitung semua tagihan yang belum lunas dari semua tahun, termasuk yang belum jatuh tempo. Gambar menampilkan ${Math.min(RECEIVABLE_TOP, r.players.length)} dari ${r.players.length} orang, Excel berisi semuanya.`;
+      openModal('modal-receivable');
+      drawReceivableReport();
+    }
+
+    function loadReportImage(src) {
+      return new Promise(ok => {
+        if (!src) { ok(null); return; }
+        const im = new Image();
+        if (!src.startsWith('data:')) im.crossOrigin = 'anonymous';
+        im.onload = () => ok(im);
+        im.onerror = () => ok(null);
+        im.src = src;
+      });
+    }
+
+    async function drawReceivableReport() {
+      const drawId = ++receivableDrawId;
+      const r = collectReceivables();
+      const hide = document.getElementById('receivable-hide').checked;
+      const withPay = document.getElementById('receivable-pay').checked;
+      const payLines = withPay ? (state.settings.waPaymentInfo || '').split('\n').map(x => x.trim()).filter(Boolean) : [];
+      const [logo, qr] = await Promise.all([
+        loadReportImage(document.getElementById('club-logo').src),
+        loadReportImage(withPay ? getPaymentQr() : ''),
+        ...[400, 600, 700].map(w => document.fonts.load(w + ' 28px Inter').catch(() => {}))
+      ]);
+      if (drawId !== receivableDrawId || !r.players.length) return; // sudah ada permintaan gambar yang lebih baru
+
+      const W = 1080, P = 56, R = W - P;
+      const top = r.players.slice(0, RECEIVABLE_TOP);
+      const rest = r.players.slice(RECEIVABLE_TOP);
+      const payH = withPay && (payLines.length || qr) ? Math.max(qr ? 260 : 0, 100 + payLines.length * 40) : 0;
+      const listY = 690, rowH = 104;
+      const H = listY + top.length * rowH + (rest.length ? 84 : 20) + 70 + payH;
+      const c = document.getElementById('receivable-canvas');
+      c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      const NAVY = '#1B365D', INK = '#1E293B', SOFT = '#526077';
+      const box = (color, bx, by, w, h) => { x.fillStyle = color; x.fillRect(bx, by, w, h); };
+      const text = (str, tx, ty, size, weight, color, align = 'left', maxW = 0) => {
+        x.font = `${weight} ${size}px Inter, sans-serif`;
+        x.fillStyle = color; x.textAlign = align;
+        let t = String(str);
+        if (maxW && x.measureText(t).width > maxW) {
+          while (t.length > 1 && x.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+          t += '…';
+        }
+        x.fillText(t, tx, ty);
+        return x.measureText(t).width;
+      };
+
+      box('#FFFFFF', 0, 0, W, H);
+      box(NAVY, 0, 0, W, 160);
+      let hx = P;
+      if (logo) {
+        const b = getLogoContentBox(logo);
+        const k = Math.min(190 / b.w, 110 / b.h);
+        box('#000000', P - 8, 17, b.w * k + 16, 126);
+        x.drawImage(logo, b.x, b.y, b.w, b.h, P, 80 - b.h * k / 2, b.w * k, b.h * k);
+        hx = P + b.w * k + 36;
+      }
+      text('Ringkasan Piutang Bat Buddies', hx, 76, 38, 700, '#FFFFFF', 'left', R - hx);
+      text('Per ' + formatDisplayDate(state.simDate) + (state.simOverride ? ' (tanggal simulasi)' : ''), hx, 118, 26, 400, '#DBE4F0');
+
+      text('Total belum dibayar', P, 214, 26, 400, SOFT);
+      text(formatIDR(r.totals.all), P, 284, 64, 700, NAVY);
+      text(`${r.players.length} orang masih punya tagihan. Sudah lewat jatuh tempo: ${formatIDR(r.totals.overdue)}`, P, 328, 26, 400, SOFT, 'left', R - P);
+      box('#E2E8F0', P, 356, R - P, 2);
+      RECEIVABLE_KINDS.forEach((k, i) => {
+        const kx = P + i * (R - P) / 3;
+        text(k.label, kx, 398, 24, 400, SOFT);
+        text(formatIDR(r.totals[k.key]), kx, 436, 30, 600, INK);
+      });
+
+      const first = top[0];
+      const ties = r.players.filter(p => p.total === first.total).length - 1;
+      box('#FCEBEB', P, 470, R - P, 130);
+      text('Utang terbesar' + (ties ? ` (${ties} orang lain nominalnya sama)` : ''), P + 28, 508, 24, 400, '#791F1F');
+      text(first.name, P + 28, 548, 34, 700, '#501313', 'left', hide ? 860 : 560);
+      text(describeReceivable(first), P + 28, 582, 24, 400, '#791F1F', 'left', hide ? 860 : 560);
+      if (!hide) text(formatIDR(first.total), R - 28, 552, 42, 700, '#501313', 'right');
+
+      text(r.players.length > RECEIVABLE_TOP ? `Top ${RECEIVABLE_TOP} utang terbanyak` : 'Daftar utang', P, 658, 32, 700, NAVY);
+      let lx = R;
+      [...RECEIVABLE_KINDS].reverse().filter(k => r.totals[k.key] > 0).forEach(k => {
+        lx -= text(k.label, lx, 656, 24, 400, SOFT, 'right') + 30;
+        box(k.color, lx, 637, 20, 20);
+        lx -= 24;
+      });
+
+      top.forEach((p, i) => {
+        const y = listY + i * rowH;
+        box('#E2E8F0', P, y, R - P, 2);
+        text(i + 1, P, y + 42, 28, 400, SOFT);
+        const amountW = hide ? 0 : text(formatIDR(p.total), R, y + 42, 30, 600, INK, 'right') + 24;
+        const nameW = text(p.name, P + 52, y + 42, 30, 600, INK, 'left', R - P - 52 - amountW);
+        const infoW = R - P - 52 - amountW - nameW - 16;
+        if (infoW > 90) text(describeReceivable(p), P + 52 + nameW + 16, y + 42, 23, 400, SOFT, 'left', infoW);
+        let bx = P + 52;
+        RECEIVABLE_KINDS.forEach(k => {
+          const w = p[k.key] / first.total * (R - P - 52);
+          if (w > 0) { box(k.color, bx, y + 62, Math.max(2, w - 3), 18); bx += w; }
+        });
+      });
+      let y = listY + top.length * rowH;
+      box('#E2E8F0', P, y, R - P, 2);
+      if (rest.length) {
+        text(`${rest.length} orang lainnya`, P + 52, y + 48, 28, 400, SOFT);
+        text(formatIDR(rest.reduce((a, p) => a + p.total, 0)), R, y + 48, 30, 600, INK, 'right');
+        y += 84;
+      } else y += 20;
+      text('Termasuk tagihan semua tahun dan yang belum jatuh tempo.', P, y + 30, 22, 400, SOFT);
+      y += 70;
+      if (payH) {
+        box('#F1F5F9', 0, y, W, payH);
+        text('Pembayaran ke', P, y + 54, 24, 400, SOFT);
+        payLines.forEach((line, i) => text(line, P, y + 98 + i * 40, 30, 600, INK, 'left', qr ? 700 : R - P));
+        if (qr) {
+          const k = Math.min(210 / qr.naturalWidth, 210 / qr.naturalHeight);
+          x.drawImage(qr, R - qr.naturalWidth * k, y + 25, qr.naturalWidth * k, qr.naturalHeight * k);
+        }
+      }
+      c.setAttribute('aria-label', `Laporan piutang: total ${formatIDR(r.totals.all)} dari ${r.players.length} orang, terbesar ${first.name}`);
+    }
+
+    function downloadReceivableImage() {
+      document.getElementById('receivable-canvas').toBlob(b => {
+        if (!b) { showToast('Gagal membuat gambar, coba lagi.', 'error'); return; }
+        const url = URL.createObjectURL(b);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `BatBuddies_Laporan_Piutang_${state.simDate}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, 'image/png');
+    }
+
+    function copyReceivableImage() {
+      copyCanvasImage(document.getElementById('receivable-canvas'), 'Gambar laporan disalin.', 'Unduh gambar');
+    }
+
+    function buildReceivableWorkbook() {
+      const r = collectReceivables();
+      const label = Object.fromEntries(RECEIVABLE_KINDS.map(k => [k.key, k.label]));
+      const summary = [
+        { 'Keterangan': 'Per tanggal', 'Nilai': state.simDate },
+        { 'Keterangan': 'Jumlah orang', 'Nilai': r.players.length },
+        ...RECEIVABLE_KINDS.map(k => ({ 'Keterangan': 'Piutang ' + k.label.toLowerCase(), 'Nilai': r.totals[k.key] })),
+        { 'Keterangan': 'Total piutang', 'Nilai': r.totals.all },
+        { 'Keterangan': 'Sudah lewat jatuh tempo', 'Nilai': r.totals.overdue }
+      ];
+      const perPlayer = r.players.map((p, i) => ({
+        'No': i + 1, 'Nama Pemain': p.name, 'Tim': p.team, 'Turnamen': p.turnamen, 'Latihan': p.latihan, 'Bundling': p.bundling,
+        'Total Utang': p.total, 'Sudah Jatuh Tempo': p.overdue
+      }));
+      const rank = new Map(r.players.map((p, i) => [nameKey(p.name), i]));
+      const details = [...r.items]
+        .sort((a, b) => rank.get(nameKey(a.name)) - rank.get(nameKey(b.name)) || String(a.due).localeCompare(String(b.due)))
+        .map(it => ({
+          'Nama Pemain': String(it.name).trim(), 'Jenis': label[it.kind], 'Keterangan': it.desc, 'Tanggal': it.date, 'Jatuh Tempo': it.due,
+          'Tagihan': it.bill, 'Sudah Dibayar': it.paid, 'Sisa': it.amount, 'Lewat Jatuh Tempo': it.overdue ? 'Ya' : 'Belum'
+        }));
+      const wb = XLSX.utils.book_new();
+      [['Ringkasan', summary], ['Per Pemain', perPlayer], ['Rincian Tagihan', details]].forEach(([name, rows]) => {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        Object.keys(ws).forEach(a => { if (a[0] !== '!' && ws[a].t === 'n' && ws[a].v >= 1000) ws[a].z = '#,##0'; });
+        applySheetColWidths(ws, rows);
+        XLSX.utils.book_append_sheet(wb, ws, name);
+      });
+      return wb;
+    }
+
+    function exportReceivableExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat, pastikan koneksi internet aktif.', 'error');
+        return;
+      }
+      XLSX.writeFile(buildReceivableWorkbook(), `BatBuddies_Laporan_Piutang_${state.simDate}.xlsx`);
+      showToast('File Excel laporan piutang diunduh.');
+    }
+
+    /* =========================================================================
        REKENING TUJUAN TRANSFER (teks: settings.waPaymentInfo, gambar: settings.paymentQr)
        ========================================================================= */
     const PAYMENT_QR_MAX_CHARS = 200000; // semua data berbagi satu dokumen Firestore (batas 1 MiB)
@@ -4267,15 +4534,19 @@
     // Clipboard browser hanya menerima gambar PNG
     function copyPaymentQr() {
       const im = document.getElementById('wa-bill-qr-img');
-      const fail = () => showToast('Browser ini tidak bisa menyalin gambar. Pakai Unduh QR.', 'warning');
-      if (!navigator.clipboard || !window.ClipboardItem) { fail(); return; }
       const c = document.createElement('canvas');
       c.width = im.naturalWidth;
       c.height = im.naturalHeight;
       c.getContext('2d').drawImage(im, 0, 0);
+      copyCanvasImage(c, 'QR disalin. Tempel di chat WhatsApp.', 'Unduh QR');
+    }
+
+    function copyCanvasImage(c, doneMsg, fallbackLabel) {
+      const fail = () => showToast(`Browser ini tidak bisa menyalin gambar. Pakai ${fallbackLabel}.`, 'warning');
+      if (!navigator.clipboard || !window.ClipboardItem) { fail(); return; }
       const png = new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('toBlob')), 'image/png'));
       try {
-        navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(() => showToast('QR disalin. Tempel di chat WhatsApp.'), fail);
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(() => showToast(doneMsg), fail);
       } catch (err) { fail(); }
     }
 
@@ -4922,7 +5193,7 @@
       tbody.innerHTML = filteredRows.map(({ e, m }) => {
         const statBadge = m.payStatus === 'Lunas' || m.payStatus === 'Committee/Free'
           ? 'bg-emerald-100 text-emerald-800'
-          : m.payStatus === 'Cicilan Berjalan'
+          : m.payStatus === 'Cicilan Berjalan' || (m.payStatus === 'Case Khusus' && m.remaining > 0)
             ? 'bg-amber-100 text-amber-800'
             : m.payStatus === 'Belom Bayar'
               ? 'bg-rose-100 text-rose-800'
