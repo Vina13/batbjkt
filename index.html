@@ -286,16 +286,21 @@
                 <span class="text-[10px] text-slate-400">Default: 2 sesi = Hold</span>
               </div>
             </div>
-            <div class="mt-3">
-              <label for="param-wa-payment" class="block text-xs font-semibold text-slate-700 mb-1">Info transfer di pesan tagihan WA</label>
-              <textarea id="param-wa-payment" rows="2" placeholder="Contoh: BCA 1234567890 a.n. Bat Buddies" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none"></textarea>
-              <span class="text-[10px] text-slate-400">Muncul di setiap pesan tagihan. Boleh dikosongkan.</span>
-            </div>
             <button onclick="saveSettings()" class="admin-only w-full mt-2 bg-[#1B365D] hover:bg-[#122540] text-white font-semibold text-xs py-2.5 px-4 rounded-xl transition shadow-sm">
               Simpan & Terapkan Parameter
             </button>
           </div>
         </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-base font-bold text-[#1B365D] flex items-center gap-2">
+            <span>💳</span> Rekening Tujuan Transfer
+          </h2>
+          <button type="button" onclick="openPaymentModal()" class="admin-only px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-[#1B365D] transition">Ubah Rekening / QR</button>
+        </div>
+        <div id="payment-card-body"></div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -884,6 +889,16 @@
       <label for="wa-bill-text" class="block mt-4 mb-1 text-xs font-semibold text-slate-700">Pesan (boleh diedit dulu)</label>
       <textarea id="wa-bill-text" rows="14" class="w-full rounded-xl border border-slate-300 p-3 text-xs leading-relaxed text-slate-800 font-mono focus:ring-2 focus:ring-[#0F766E] focus:outline-none"></textarea>
       <p class="mt-2 text-[11px] text-slate-500">WhatsApp akan terbuka dengan pesan ini. Pilih kontak pemainnya, lalu kirim.</p>
+      <div id="wa-bill-qr" class="hidden mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 items-center gap-3">
+        <img id="wa-bill-qr-img" alt="QR pembayaran" class="w-20 h-20 object-contain bg-white rounded-lg border border-slate-200 shrink-0" />
+        <div class="min-w-0">
+          <p class="text-xs text-slate-600">QR tidak ikut terkirim otomatis. Salin lalu tempel di chat, atau unduh dan lampirkan.</p>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <button type="button" onclick="copyPaymentQr()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Salin QR</button>
+            <button type="button" onclick="downloadPaymentQr()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Unduh QR</button>
+          </div>
+        </div>
+      </div>
       <div class="flex flex-wrap justify-end gap-2 pt-3">
         <button type="button" onclick="copyWaBill()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Salin teks</button>
         <button type="button" onclick="sendWaBill()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.200 5.200 0 0 0 1.100 2.700 11.800 11.800 0 0 0 4.500 4 5.200 5.200 0 0 0 3.100.6 2.700 2.700 0 0 0 1.700-1.200 2.100 2.100 0 0 0 .2-1.200c-.1-.1-.2-.2-.5-.3z"/></svg>Buka WhatsApp</button>
@@ -1209,6 +1224,35 @@
   </div>
 
   <!-- Firebase SDKs (Compat v10 for GitHub Pages static hosting) -->
+  <!-- Modal: Rekening Tujuan Transfer -->
+  <div id="modal-payment" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-[#1B365D]">Ubah Rekening / QR</h3>
+        <button type="button" onclick="closeModal('modal-payment')" aria-label="Tutup" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+      <form onsubmit="submitPayment(event)" class="space-y-3 text-xs">
+        <div>
+          <label for="payment-text" class="block font-semibold text-slate-700 mb-1">Rekening tujuan</label>
+          <textarea id="payment-text" rows="4" placeholder="Nama pemilik rekening&#10;Nama bank&#10;Nomor rekening" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-[#0F766E] focus:outline-none"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">Muncul di Dashboard (bisa dilihat semua pengunjung) dan di setiap pesan tagihan WA.</p>
+        </div>
+        <div>
+          <label for="payment-qr-file" class="block font-semibold text-slate-700 mb-1">Gambar QR (opsional)</label>
+          <div id="payment-qr-preview-wrap" class="hidden items-end gap-3 mb-2">
+            <img id="payment-qr-preview" alt="Pratinjau QR" class="w-40 h-40 object-contain bg-white rounded-xl border border-slate-200" />
+            <button type="button" onclick="setPaymentQrDraft('')" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Hapus QR</button>
+          </div>
+          <input type="file" id="payment-qr-file" accept="image/*" onchange="pickPaymentQr(event)" class="w-full text-xs text-slate-600" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeModal('modal-payment')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#1B365D] text-white font-bold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Ubah Nama Turnamen -->
   <div id="modal-rename-tourn" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
@@ -2273,7 +2317,6 @@
       }
       state.settings = {
         ...state.settings,
-        waPaymentInfo: document.getElementById('param-wa-payment').value.trim(),
         tarifReguler: tarif,
         tarifPrivateBatting: tarifPB,
         sewaGlove: sewaGlove,
@@ -2339,10 +2382,10 @@
       document.getElementById('param-harga-bundling').value = formatMoney(state.settings.hargaBundling);
       document.getElementById('param-masa-bundling').value = state.settings.masaBundlingHari;
       document.getElementById('param-batas-nunggak').value = state.settings.batasNunggakSesi;
-      document.getElementById('param-wa-payment').value = state.settings.waPaymentInfo || '';
+      renderPaymentCard();
 
       const canEdit = isEditAllowed();
-      ['param-tarif-reguler', 'param-tarif-private-batting', 'param-sewa-glove', 'param-harga-bundling', 'param-masa-bundling', 'param-batas-nunggak', 'param-wa-payment'].forEach(id => {
+      ['param-tarif-reguler', 'param-tarif-private-batting', 'param-sewa-glove', 'param-harga-bundling', 'param-masa-bundling', 'param-batas-nunggak'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.disabled = !canEdit;
       });
@@ -4164,7 +4207,135 @@
       document.getElementById('wa-bill-info').innerHTML =
         `${esc(allNames.join(', '))}: ${sessions.length ? sessions.length + ' sesi latihan' : ''}${sessions.length && tournaments.length ? ' dan ' : ''}${tournaments.length ? tournaments.length + ' turnamen' : ''}, total ${formatIDR(total)}.` +
         (names.length > 1 ? ` <strong class="text-amber-700">Pesan ini berisi tagihan ${names.length} orang berbeda.</strong>` : '');
+      const qr = getPaymentQr();
+      const qrBox = document.getElementById('wa-bill-qr');
+      qrBox.classList.toggle('hidden', !qr);
+      qrBox.classList.toggle('flex', !!qr);
+      if (qr) document.getElementById('wa-bill-qr-img').src = qr;
       openModal('modal-wa-bill');
+    }
+
+    /* =========================================================================
+       REKENING TUJUAN TRANSFER (teks: settings.waPaymentInfo, gambar: settings.paymentQr)
+       ========================================================================= */
+    const PAYMENT_QR_MAX_CHARS = 200000; // semua data berbagi satu dokumen Firestore (batas 1 MiB)
+    let paymentQrDraft = '';
+
+    function getPaymentQr() {
+      const qr = state.settings.paymentQr || '';
+      return /^data:image\/(png|jpeg);base64,/.test(qr) ? qr : '';
+    }
+
+    // Nomor rekening: deretan minimal 8 angka, boleh dipisah spasi atau strip
+    function getPaymentAccountNumber() {
+      const m = (state.settings.waPaymentInfo || '').match(/\d(?:[ .-]?\d){7,}/);
+      return m ? m[0].replace(/\D/g, '') : '';
+    }
+
+    function renderPaymentCard() {
+      const text = (state.settings.waPaymentInfo || '').trim();
+      const qr = getPaymentQr();
+      document.getElementById('payment-card-body').innerHTML = text || qr ? `
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+          ${qr ? `<img src="${esc(qr)}" alt="QR pembayaran" class="w-48 h-48 object-contain bg-white rounded-xl border border-slate-200 shrink-0" />` : ''}
+          <div class="min-w-0">
+            ${text ? `<p class="text-sm font-semibold text-slate-800 leading-relaxed whitespace-pre-line break-words">${esc(text)}</p>` : ''}
+            <div class="flex flex-wrap gap-2 mt-3">
+              ${getPaymentAccountNumber() ? '<button type="button" onclick="copyPaymentNumber()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Salin no. rekening</button>' : ''}
+              ${qr ? '<button type="button" onclick="downloadPaymentQr()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Unduh QR</button>' : ''}
+            </div>
+          </div>
+        </div>` : '<p class="text-xs text-slate-500">Rekening tujuan belum diisi.</p>';
+    }
+
+    function copyPaymentNumber() {
+      const no = getPaymentAccountNumber();
+      const fail = () => showToast('Gagal menyalin, salin manual ya: ' + no, 'error');
+      if (!navigator.clipboard) { fail(); return; }
+      navigator.clipboard.writeText(no).then(() => showToast('No. rekening disalin: ' + no), fail);
+    }
+
+    function downloadPaymentQr() {
+      const qr = getPaymentQr();
+      if (!qr) return;
+      const a = document.createElement('a');
+      a.href = qr;
+      a.download = 'QR_Pembayaran_BatBuddies.' + (qr.startsWith('data:image/png') ? 'png' : 'jpg');
+      a.click();
+    }
+
+    // Clipboard browser hanya menerima gambar PNG
+    function copyPaymentQr() {
+      const im = document.getElementById('wa-bill-qr-img');
+      const fail = () => showToast('Browser ini tidak bisa menyalin gambar. Pakai Unduh QR.', 'warning');
+      if (!navigator.clipboard || !window.ClipboardItem) { fail(); return; }
+      const c = document.createElement('canvas');
+      c.width = im.naturalWidth;
+      c.height = im.naturalHeight;
+      c.getContext('2d').drawImage(im, 0, 0);
+      const png = new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('toBlob')), 'image/png'));
+      try {
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(() => showToast('QR disalin. Tempel di chat WhatsApp.'), fail);
+      } catch (err) { fail(); }
+    }
+
+    function setPaymentQrDraft(dataUrl) {
+      paymentQrDraft = dataUrl;
+      const wrap = document.getElementById('payment-qr-preview-wrap');
+      wrap.classList.toggle('hidden', !dataUrl);
+      wrap.classList.toggle('flex', !!dataUrl);
+      if (dataUrl) document.getElementById('payment-qr-preview').src = dataUrl;
+    }
+
+    function openPaymentModal() {
+      if (!guardAdminAction()) return;
+      document.getElementById('payment-text').value = state.settings.waPaymentInfo || '';
+      document.getElementById('payment-qr-file').value = '';
+      setPaymentQrDraft(getPaymentQr());
+      openModal('modal-payment');
+    }
+
+    function pickPaymentQr(ev) {
+      const file = ev.target.files[0];
+      ev.target.value = '';
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onerror = () => { URL.revokeObjectURL(url); showToast('File ini bukan gambar yang bisa dibaca.', 'error'); };
+      im.onload = () => {
+        URL.revokeObjectURL(url);
+        for (const max of [1000, 800, 600]) {
+          const scale = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.naturalWidth * scale));
+          c.height = Math.max(1, Math.round(im.naturalHeight * scale));
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(im, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL('image/jpeg', 0.85);
+          if (dataUrl.length <= PAYMENT_QR_MAX_CHARS) { setPaymentQrDraft(dataUrl); return; }
+        }
+        showToast('Gambar terlalu besar. Potong sampai tersisa bagian QR-nya, lalu coba lagi.', 'error');
+      };
+      im.src = url;
+    }
+
+    function submitPayment(e) {
+      e.preventDefault();
+      if (!guardAdminAction()) return;
+      const text = document.getElementById('payment-text').value.trim();
+      const oldText = (state.settings.waPaymentInfo || '').trim();
+      const oldQr = getPaymentQr();
+      // Cegah rekening baru tampil bersama QR lama, atau sebaliknya
+      if (oldText && oldQr && text && paymentQrDraft && (text !== oldText) !== (paymentQrDraft !== oldQr)) {
+        const msg = text !== oldText ? 'Rekening diganti, tapi QR masih yang lama.' : 'QR diganti, tapi teks rekening masih yang lama.';
+        if (!confirm(msg + ' Pastikan keduanya menuju rekening yang sama. Tetap simpan?')) return;
+      }
+      state.settings = { ...state.settings, waPaymentInfo: text, paymentQr: paymentQrDraft };
+      closeModal('modal-payment');
+      saveState();
+      showToast('Rekening tujuan transfer diperbarui.');
     }
 
     function sendWaBill() {
